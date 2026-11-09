@@ -18,6 +18,31 @@ class Conversation(Base):
     )
 
     messages: Mapped[list["Message"]] = relationship(order_by="Message.id")
+    lead: Mapped["Lead | None"] = relationship(back_populates="conversation")
+
+
+class Lead(Base):
+    __tablename__ = "leads"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversations.id"), unique=True
+    )
+    name: Mapped[str | None] = mapped_column(String(200))
+    email: Mapped[str | None] = mapped_column(String(320))
+    company: Mapped[str | None] = mapped_column(String(200))
+    company_size: Mapped[int | None]
+    use_case: Mapped[str | None] = mapped_column(Text)
+    timeline: Mapped[str | None] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="new")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    conversation: Mapped[Conversation] = relationship(back_populates="lead")
 
 
 class Meeting(Base):

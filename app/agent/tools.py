@@ -5,9 +5,19 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Conversation, Meeting
+from app.models import Conversation, Lead, Meeting
 
 TIMEZONE = ZoneInfo("Europe/Madrid")
+
+# Fake calendar settings.
+CALENDAR_WEEKDAYS = 10  # how many weekdays ahead (10 = two working weeks)
+SLOT_HOURS = (10, 11, 12, 15, 16, 17)  # meeting start times each day
+MAX_SLOTS_OFFERED = 6  # how many free slots the model sees at once
+
+# Qualification rules: the model extracts the data, this code decides.
+MIN_COMPANY_SIZE = 10
+QUALIFYING_TIMELINES = {"now", "1-3 months"}
+REQUIRED_LEAD_FIELDS = ("company_size", "use_case", "timeline")
 
 
 @dataclass
@@ -19,13 +29,15 @@ class ToolContext:
 
 
 def _calendar_slots() -> list[datetime]:
-    """Fake calendar: 10:00 and 16:00 on the next 3 weekdays."""
+    """Fake calendar: SLOT_HOURS on each of the next CALENDAR_WEEKDAYS weekdays."""
     slots = []
     day = date.today()
-    while len(slots) < 6:
+    weekdays_added = 0
+    while weekdays_added < CALENDAR_WEEKDAYS:
         day += timedelta(days=1)
         if day.weekday() < 5:
-            for hour in (10, 16):
+            weekdays_added += 1
+            for hour in SLOT_HOURS:
                 slots.append(datetime.combine(day, time(hour), TIMEZONE))
     return slots
 
@@ -36,10 +48,24 @@ def _free_slots(ctx: ToolContext) -> list[datetime]:
 
 
 def get_available_slots(ctx: ToolContext) -> list[str]:
-    return [slot.isoformat() for slot in _free_slots(ctx)]
+    return [slot.isoformat() for slot in _free_slots(ctx)[:MAX_SLOTS_OFFERED]]
 
 
-def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict[str, str]:
+def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict:
+    lead = ctx.conversation.lead
+    if lead is None or lead.status == "in_progress":
+        missing = missing_lead_fields(lead) if lead else list(REQUIRED_LEAD_FIELDS)
+        return {
+            "error": "Lead not qualified yet. Learn the missing fields first.",
+            "missing": missing,
+        }
+    if lead.status == "not_qualified":
+        return {
+            "error": (
+                "Demos are only for qualified leads; do not book. Tell the user "
+                "honestly and keep helping them in the chat."
+            )
+        }
     if "@" not in email:
         return {"error": "Invalid email. Ask the user for a valid email address."}
     try:
@@ -53,6 +79,53 @@ def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict[str, str]:
         Meeting(conversation=ctx.conversation, email=email, start_time=start_time)
     )
     return {"status": "booked", "email": email, "slot": slot}
+
+
+def missing_lead_fields(lead: Lead) -> list[str]:
+    return [field for field in REQUIRED_LEAD_FIELDS if getattr(lead, field) is None]
+
+
+def compute_lead_status(lead: Lead) -> str:
+    if missing_lead_fields(lead):
+        return "in_progress"
+    if lead.company_size >= MIN_COMPANY_SIZE and lead.timeline in QUALIFYING_TIMELINES:
+        return "qualified"
+    return "not_qualified"
+
+
+def qualify_lead(
+    ctx: ToolContext,
+    name: str | None,
+    email: str | None,
+    company: str | None,
+    company_size: int | None,
+    use_case: str | None,
+    timeline: str | None,
+) -> dict:
+    if email is not None and "@" not in email:
+        return {"error": "Invalid email. Ask the user for a valid email address."}
+    if company_size is not None and company_size < 1:
+        return {"error": "company_size must be a positive number of employees."}
+
+    lead = ctx.conversation.lead
+    if lead is None:
+        lead = Lead()
+        ctx.conversation.lead = lead
+
+    new_values = {
+        "name": name,
+        "email": email,
+        "company": company,
+        "company_size": company_size,
+        "use_case": use_case,
+        "timeline": timeline,
+    }
+    for field, value in new_values.items():
+        if value is not None:
+            setattr(lead, field, value)
+
+    lead.status = compute_lead_status(lead)
+    return {"status": lead.status, "missing": missing_lead_fields(lead)}
 
 
 TOOLS = [
@@ -75,8 +148,9 @@ TOOLS = [
         "type": "function",
         "name": "book_meeting",
         "description": (
-            "Book a demo meeting in one of the available slots. "
-            "Only call it once the user has chosen a slot and given their email."
+            "Book a demo meeting in one of the available slots. Only qualified "
+            "leads can book (see qualify_lead). Only call it once the user has "
+            "chosen a slot and given their email."
         ),
         "parameters": {
             "type": "object",
@@ -95,9 +169,44 @@ TOOLS = [
         },
         "strict": True,
     },
+    {
+        "type": "function",
+        "name": "qualify_lead",
+        "description": (
+            "Save what you have learned about the lead and get their qualification "
+            "status plus the fields still missing. Call it whenever the user shares "
+            "new information about themselves or their company. Pass null for "
+            "anything you don't know yet; known values are never erased."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "name": {"type": ["string", "null"], "description": "The user's name."},
+                "email": {"type": ["string", "null"], "description": "The user's email."},
+                "company": {"type": ["string", "null"], "description": "Company name."},
+                "company_size": {
+                    "type": ["integer", "null"],
+                    "description": "Number of employees at the company.",
+                },
+                "use_case": {
+                    "type": ["string", "null"],
+                    "description": "What they want to use the product for, in one sentence.",
+                },
+                "timeline": {
+                    "type": ["string", "null"],
+                    "enum": ["now", "1-3 months", "later", None],
+                    "description": "When they want to start using the product.",
+                },
+            },
+            "required": ["name", "email", "company", "company_size", "use_case", "timeline"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
 ]
 
 TOOL_FUNCTIONS = {
     "get_available_slots": get_available_slots,
     "book_meeting": book_meeting,
+    "qualify_lead": qualify_lead,
 }

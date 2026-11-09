@@ -12,21 +12,29 @@ de producción).
 - Python 3.12, gestionado con uv (`uv add`, `uv run`, `uv sync`; no pip)
 - FastAPI + uvicorn
 - pydantic-settings para la configuración (lee `.env`)
-- OpenAI API, modelo `gpt-5-mini` (agente y juez configurables en `app/config.py`)
-- Más adelante: Postgres con pgvector, Docker, despliegue en la nube, GitHub Actions
+- OpenAI API (Responses API), modelo `gpt-5-mini` (agente y juez configurables en `app/config.py`)
+- Postgres 17 + pgvector en Docker; SQLAlchemy 2 + psycopg 3; migraciones con Alembic
+- Más adelante: despliegue en la nube, GitHub Actions
 
 ## Estructura
 - `app/main.py`: aplicación FastAPI y endpoints (`/health`, `/chat`)
 - `app/config.py`: ajustes desde `.env` (`OPENAI_API_KEY`, `DATABASE_URL`, modelos)
 - `app/db.py`: engine y sesión de SQLAlchemy
-- `app/models.py`: tablas (`conversations`, `messages`, `meetings`)
-- `app/agent/agent.py`: bucle del agente (Responses API + tool calling)
-- `app/agent/tools.py`: herramientas (`get_available_slots`, `book_meeting`)
+- `app/models.py`: tablas (`conversations`, `messages`, `meetings`, `leads`)
+- `app/agent/agent.py`: bucle del agente (Responses API + tool calling) y system prompt
+- `app/agent/tools.py`: herramientas (`get_available_slots`, `book_meeting`, `qualify_lead`),
+  reglas de cualificación y calendario falso (constantes al inicio del archivo)
+- `alembic/`: migraciones de la base de datos
 - `Dockerfile`, `docker-compose.yml`: servicios `db` (Postgres + pgvector) y `app`
 - `tests/`: pruebas (vacío por ahora)
 
-Tablas creadas a mano con `Base.metadata.create_all` (sin migraciones todavía).
-Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --reload`.
+Principio de diseño: el modelo extrae datos; las reglas de negocio las aplica el código
+(cualificación, solo leads cualificados reservan, validación de email y huecos).
+
+Migraciones: cambiar `models.py` → `uv run alembic revision --autogenerate -m "..."` →
+revisar el archivo generado → `uv run alembic upgrade head`. No usar `create_all`.
+Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --reload`
+(con el contenedor `app` parado, o ambos ocuparán el puerto 8000).
 
 ## Plan por fases
 1. Agente básico con tool calling + API FastAPI + estado en Postgres + Docker
@@ -34,9 +42,9 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 3. Orquestación multiagente (cualificación, pitch), comparando LangGraph con hacerlo a mano
 4. Evaluación (LLM-as-judge, tests de regresión) y despliegue en la nube
 
-Estado actual: fase 1 casi completa. Agente con memoria en Postgres, tool calling para
-agendar reuniones (calendario falso) y todo dockerizado. Falta: `cualificar_lead` (tabla
-de leads; buen momento para introducir Alembic). `buscar_info` se pospone a la fase 2 (RAG).
+Estado actual: fase 1 completa. `buscar_info` se pospone a la fase 2 (RAG).
+Pendiente: elegir producto (PostHog o Supabase) y ajustar prompt/reglas de cualificación;
+tests en `tests/` (el código de prueba con modelo falso se puede convertir en tests).
 
 ## Cómo trabajar conmigo
 - Soy AI engineer (ML clásico y datos) pero nueva en FastAPI, RAG, Docker, cloud y agentes.
