@@ -26,6 +26,10 @@ de producción).
   reglas de cualificación y calendario falso (constantes al inicio del archivo)
 - `alembic/`: migraciones de la base de datos
 - `Dockerfile`, `docker-compose.yml`: servicios `db` (Postgres + pgvector) y `app`
+- `scripts/download_docs.py`: descarga las 10 páginas de PostHog (lista `PAGES`) a `data/docs/`
+- `data/docs/`: corpus del RAG, en git a propósito (la evaluación necesita un corpus fijo)
+- `evals/leads.json`: 30 leads de prueba (perfil, persona y estado esperado)
+- `.github/workflows/ci.yml`: CI en cada push (tests con Postgres + build de la imagen)
 - `tests/`: pruebas con pytest
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
