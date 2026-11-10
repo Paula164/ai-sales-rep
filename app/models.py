@@ -1,8 +1,11 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+EMBEDDING_DIMENSIONS = 1536  # size of the vectors from text-embedding-3-small
 
 
 class Base(DeclarativeBase):
@@ -57,6 +60,19 @@ class Meeting(Base):
     )
 
     conversation: Mapped[Conversation] = relationship()
+
+
+class DocChunk(Base):
+    """One piece of the PostHog docs, with its embedding, for RAG search."""
+
+    __tablename__ = "doc_chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(500))
+    title: Mapped[str] = mapped_column(String(300))
+    section: Mapped[str] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
 
 
 class Message(Base):

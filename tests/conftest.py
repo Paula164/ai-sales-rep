@@ -26,6 +26,8 @@ def _test_database_url() -> str:
 @pytest.fixture(scope="session")
 def engine():
     engine = create_engine(_test_database_url())
+    with engine.begin() as connection:
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield engine
@@ -33,7 +35,16 @@ def engine():
 
 
 @pytest.fixture
-def db(engine):
+def clean_tables(engine):
+    """Empty every table after the test, so the next one starts clean."""
+    yield
+    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    with engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def db(engine, clean_tables):
     """A database session for checking what the app saved."""
     with Session(engine) as session:
         yield session
@@ -45,7 +56,7 @@ def fake_openai():
 
 
 @pytest.fixture
-def client(engine, fake_openai):
+def client(engine, fake_openai, clean_tables):
     def test_session():
         with Session(engine) as session:
             yield session
@@ -59,6 +70,3 @@ def client(engine, fake_openai):
     yield TestClient(app)
 
     app.dependency_overrides.clear()
-    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
-    with engine.begin() as connection:
-        connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))

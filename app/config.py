@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     database_url: SecretStr
     agent_model: str = "gpt-5-mini"
     judge_model: str = "gpt-5-mini"
+    embedding_model: str = "text-embedding-3-small"
 
 
 @lru_cache
