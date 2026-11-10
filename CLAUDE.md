@@ -26,7 +26,15 @@ de producción).
   reglas de cualificación y calendario falso (constantes al inicio del archivo)
 - `alembic/`: migraciones de la base de datos
 - `Dockerfile`, `docker-compose.yml`: servicios `db` (Postgres + pgvector) y `app`
-- `tests/`: pruebas (vacío por ahora)
+- `tests/`: pruebas con pytest
+  - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
+  - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
+  - `test_qualification.py`, `test_chat.py`, `test_booking.py`
+
+Tests: `docker compose up -d db` + `uv run pytest -v`. Usan la base de datos `sales_test`
+(tu `DATABASE_URL` con el nombre cambiado, o `TEST_DATABASE_URL` si existe); se niegan a
+ejecutarse contra una base que no acabe en `_test`. Solo el modelo es falso: las herramientas
+y la base de datos son reales. En tests sí se usa `create_all` (la base se recrea en cada ejecución).
 
 Principio de diseño: el modelo extrae datos; las reglas de negocio las aplica el código
 (cualificación, solo leads cualificados reservan, validación de email y huecos).
@@ -42,9 +50,11 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 3. Orquestación multiagente (cualificación, pitch), comparando LangGraph con hacerlo a mano
 4. Evaluación (LLM-as-judge, tests de regresión) y despliegue en la nube
 
-Estado actual: fase 1 completa. `buscar_info` se pospone a la fase 2 (RAG).
-Pendiente: elegir producto (PostHog o Supabase) y ajustar prompt/reglas de cualificación;
-tests en `tests/` (el código de prueba con modelo falso se puede convertir en tests).
+Estado actual: fase 1 completa, con tests (17). Producto elegido: **PostHog**
+(docs en el repo `PostHog/posthog.com`, carpeta `contents/docs/`, licencia MIT; también
+`posthog.com/llms.txt` y páginas en `.md`). Siguiente: fase 2 (RAG), con la herramienta
+`buscar_info`. Pendiente: ajustar prompt/reglas de cualificación a PostHog (p. ej. sugerir
+el plan gratuito a leads no cualificados).
 
 ## Cómo trabajar conmigo
 - Soy AI engineer (ML clásico y datos) pero nueva en FastAPI, RAG, Docker, cloud y agentes.

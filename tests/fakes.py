@@ -1,0 +1,51 @@
+import json
+from types import SimpleNamespace
+
+
+def tool_call(name: str, /, **arguments) -> SimpleNamespace:
+    """What the model returns when it asks us to run a tool.
+
+    The `/` makes `name` positional-only, so a tool argument can also be called `name`.
+    """
+    return SimpleNamespace(
+        type="function_call",
+        name=name,
+        arguments=json.dumps(arguments),
+        call_id=f"call_{name}",
+    )
+
+
+class FakeOpenAI:
+    """Stands in for the OpenAI client and replays a script of model outputs.
+
+    Each step in the script is one model response:
+    - a str: the model answers with that text
+    - a list of tool_call(...): the model asks to run those tools
+    - an Exception: the OpenAI call fails with it
+    """
+
+    def __init__(self):
+        self.responses = self  # so our code can call client.responses.create(...)
+        self.steps = []
+        self.requests = []
+
+    def script(self, *steps):
+        self.steps.extend(steps)
+
+    def create(self, **kwargs):
+        self.requests.append(kwargs)
+        step = self.steps.pop(0)
+        if isinstance(step, Exception):
+            raise step
+        if isinstance(step, str):
+            return SimpleNamespace(output=[SimpleNamespace(type="message")], output_text=step)
+        return SimpleNamespace(output=step, output_text="")
+
+    def last_tool_results(self) -> list[dict]:
+        """Tool results our code sent back to the model in the latest request."""
+        items = self.requests[-1]["input"]
+        return [
+            json.loads(item["output"])
+            for item in items
+            if isinstance(item, dict) and item.get("type") == "function_call_output"
+        ]
