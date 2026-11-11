@@ -44,7 +44,7 @@ de producción).
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
   - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_leads_dataset.py`,
-    `test_chunking.py`, `test_store.py`, `test_search.py`
+    `test_chunking.py`, `test_store.py`, `test_search.py`, `test_retrieval_metrics.py`
 
 Tests: `docker compose up -d db` + `uv run pytest -v`. Usan la base de datos `sales_test`
 (tu `DATABASE_URL` con el nombre cambiado, o `TEST_DATABASE_URL` si existe); se niegan a
@@ -75,7 +75,9 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 Estado actual: fase 1 completa con CI. Fase 2 casi completa: corpus de 10 páginas de
 **PostHog** → 112 fichas en pgvector, herramienta `search_docs` funcionando con citas.
 Agente migrado a `gpt-6-luna` (gpt-5-mini se retira en diciembre de 2026).
-Siguiente: medir la recuperación (20-30 preguntas con su ficha esperada: hit rate y MRR).
+Recuperación medida (`scripts/eval_retrieval.py` + `evals/retrieval_questions.json`, 25 preguntas):
+hit_rate@1=0.80, @3=0.96, MRR=0.87 (línea base en `evals/baselines/2026-11-11_retrieval.json`).
+Fallo conocido: siglas en tablas (SSO/HIPAA) → probar búsqueda híbrida (embeddings + texto completo).
 Pendiente: ajustar el prompt para leads no cualificados (no enseñar horarios, sugerir el
 plan gratuito); no citar fuentes cuando la respuesta es "no lo sé".
 

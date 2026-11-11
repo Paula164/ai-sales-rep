@@ -34,5 +34,10 @@ def search_chunks(
 ) -> list[DocChunk]:
     """The `limit` chunks closest in meaning to `query` (cosine distance, nearest first)."""
     [query_embedding] = embed_texts(client, model, [query])
-    distance = DocChunk.embedding.cosine_distance(query_embedding)
+    return nearest_chunks(session, query_embedding, limit)
+
+
+def nearest_chunks(session: Session, embedding: list[float], limit: int) -> list[DocChunk]:
+    """The `limit` chunks whose embeddings are closest to `embedding`."""
+    distance = DocChunk.embedding.cosine_distance(embedding)
     return list(session.scalars(select(DocChunk).order_by(distance).limit(limit)))

@@ -1,0 +1,381 @@
+{
+  "date": "2026-11-11",
+  "setup": {
+    "embedding_model": "text-embedding-3-small",
+    "chunks": 112,
+    "max_chunk_chars": 1500,
+    "top_k": 5,
+    "queries": "raw lead questions (mostly Spanish), not the agent's own search queries"
+  },
+  "metrics": {
+    "hit_rate@1": 0.8,
+    "hit_rate@3": 0.96,
+    "hit_rate@5": 0.96,
+    "mrr@5": 0.8733333333333333
+  },
+  "questions": [
+    {
+      "question": "¿Puedo probar PostHog gratis?",
+      "expected": [
+        "docs/billing/common-questions > Can I have a trial?",
+        "pricing > How pricing works"
+      ],
+      "found": [
+        "pricing > Introduction",
+        "docs/billing/common-questions > Can I have a trial?",
+        "pricing > How pricing works",
+        "pricing > Other discounts",
+        "pricing > Logs"
+      ],
+      "rank": 2
+    },
+    {
+      "question": "¿Cuánto cuesta session replay?",
+      "expected": [
+        "pricing > Session replay"
+      ],
+      "found": [
+        "pricing > Session replay",
+        "pricing > Mobile session replay",
+        "pricing > Replay vision",
+        "docs/session-replay > Where its data comes from",
+        "docs/session-replay > Introduction"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "How much do feature flags cost?",
+      "expected": [
+        "pricing > Feature flags & Experiments"
+      ],
+      "found": [
+        "pricing > Feature flags & Experiments",
+        "docs/feature-flags > Introduction",
+        "docs/feature-flags > Where its data comes from",
+        "docs/feature-flags > Where you can use it",
+        "pricing > Platform Packages"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
+      "expected": [
+        "pricing > Feature flags & Experiments"
+      ],
+      "found": [
+        "pricing > Feature flags & Experiments",
+        "docs/feature-flags > Introduction",
+        "docs/experiments > Where its data comes from",
+        "docs/experiments > Introduction",
+        "docs/feature-flags > Where its data comes from"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Tenéis descuento para startups?",
+      "expected": [
+        "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+        "pricing > Other discounts"
+      ],
+      "found": [
+        "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+        "pricing > Other discounts",
+        "pricing > Volume discounts for annual commitments",
+        "pricing > Platform Packages",
+        "pricing > Destinations"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Hay descuento si pago un año por adelantado?",
+      "expected": [
+        "pricing > Volume discounts for annual commitments"
+      ],
+      "found": [
+        "pricing > Volume discounts for annual commitments",
+        "pricing > Other discounts",
+        "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+        "docs/billing/common-questions > Can I have a trial?",
+        "pricing > Replay vision"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
+      "expected": [
+        "docs/billing/common-questions > Can I set a billing limit?"
+      ],
+      "found": [
+        "docs/billing/common-questions > Can I set a billing limit?",
+        "docs/billing/common-questions > Can someone see usage and spend without being an admin?",
+        "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+        "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+        "docs/billing/common-questions > Can I have a trial?"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
+      "expected": [
+        "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?"
+      ],
+      "found": [
+        "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+        "docs/billing/common-questions > Can I set a billing limit?",
+        "docs/billing/common-questions > What does each product bill for?",
+        "pricing > Identified events",
+        "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
+      "expected": [
+        "docs/billing/common-questions > Do projects share usage and free allowances?"
+      ],
+      "found": [
+        "docs/billing/common-questions > Do projects share usage and free allowances?",
+        "pricing > How pricing works",
+        "pricing > Platform Packages",
+        "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+        "docs/getting-started/install > Frameworks and languages"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Cómo estimo cuánto me va a costar PostHog?",
+      "expected": [
+        "docs/billing/common-questions > How do I estimate how much PostHog will cost?"
+      ],
+      "found": [
+        "pricing > Introduction",
+        "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+        "pricing > How pricing works",
+        "pricing > Sources",
+        "pricing > Data pipelines"
+      ],
+      "rank": 2
+    },
+    {
+      "question": "Does PostHog charge per seat?",
+      "expected": [
+        "pricing > How pricing works"
+      ],
+      "found": [
+        "pricing > How pricing works",
+        "pricing > Introduction",
+        "pricing > Sources",
+        "pricing > PostHog Desktop (usage-based)",
+        "pricing > Definitions"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Tenéis SSO y HIPAA?",
+      "expected": [
+        "pricing > Platform Packages"
+      ],
+      "found": [
+        "docs/privacy/gdpr-compliance > Data must be handled securely",
+        "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+        "docs/privacy/gdpr-compliance > Features to manage PII",
+        "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+        "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"
+      ],
+      "rank": null
+    },
+    {
+      "question": "¿Dónde se guardan los datos si estoy en Europa?",
+      "expected": [
+        "docs/privacy/data-storage > Data storage location",
+        "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+        "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"
+      ],
+      "found": [
+        "docs/privacy/data-storage > Data storage location",
+        "docs/privacy/data-storage > Introduction",
+        "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+        "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+        "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿PostHog cumple con el GDPR?",
+      "expected": [
+        "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+        "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?"
+      ],
+      "found": [
+        "docs/privacy/gdpr-compliance > Data must be handled securely",
+        "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+        "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+        "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+        "docs/privacy/gdpr-compliance > Step 4: Configure consent"
+      ],
+      "rank": 3
+    },
+    {
+      "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
+      "expected": [
+        "docs/privacy/data-storage > Right to be forgotten",
+        "docs/privacy/data-storage > Manual data deletion",
+        "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests"
+      ],
+      "found": [
+        "docs/privacy/data-storage > Manual data deletion",
+        "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+        "docs/privacy/data-storage > Right to be forgotten",
+        "docs/privacy/data-storage > Data deletion",
+        "docs/privacy/data-storage > Terminal"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Se puede evitar guardar las direcciones IP?",
+      "expected": [
+        "docs/privacy/data-storage > Discarding IP addresses at project level"
+      ],
+      "found": [
+        "docs/privacy/data-storage > Discarding IP addresses at project level",
+        "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+        "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+        "docs/getting-started/install > Frameworks and languages",
+        "docs/privacy/data-storage > Discarding IP addresses at project level"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Cuánto tiempo guardáis los datos?",
+      "expected": [
+        "docs/privacy/data-storage > Data retention"
+      ],
+      "found": [
+        "docs/privacy/data-storage > Data retention",
+        "docs/privacy/data-storage > Asynchronous data deletion",
+        "docs/privacy/data-storage > Data storage location",
+        "docs/privacy/data-storage > JavaScript",
+        "docs/privacy/data-storage > JavaScript"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
+      "expected": [
+        "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+        "docs/privacy/gdpr-compliance > Step 4: Configure consent"
+      ],
+      "found": [
+        "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+        "docs/privacy/gdpr-compliance > Step 4: Configure consent",
+        "docs/privacy/gdpr-compliance > Further reading",
+        "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+        "docs/privacy/gdpr-compliance > Data must be handled securely"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Cuál es la forma más rápida de instalar PostHog?",
+      "expected": [
+        "docs/getting-started/install > AI wizard"
+      ],
+      "found": [
+        "docs/getting-started/install > AI wizard",
+        "docs/getting-started/install > Framework guides",
+        "docs/getting-started/install > Single",
+        "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+        "docs/getting-started/install > Batch"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "Can I send events from my backend with an HTTP API?",
+      "expected": [
+        "docs/getting-started/install > API",
+        "docs/getting-started/install > Sending events",
+        "docs/getting-started/install > Single",
+        "docs/getting-started/install > Batch"
+      ],
+      "found": [
+        "docs/getting-started/install > API",
+        "docs/getting-started/install > Sending events",
+        "docs/getting-started/install > Single",
+        "docs/privacy/data-storage > JavaScript",
+        "docs/getting-started/install > Batch"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Qué es session replay?",
+      "expected": [
+        "docs/session-replay > Introduction"
+      ],
+      "found": [
+        "docs/session-replay > Where its data comes from",
+        "docs/session-replay > Introduction",
+        "docs/session-replay > Where you can use it",
+        "pricing > Session replay",
+        "pricing > Mobile session replay"
+      ],
+      "rank": 2
+    },
+    {
+      "question": "¿Para qué sirven los feature flags?",
+      "expected": [
+        "docs/feature-flags > Introduction"
+      ],
+      "found": [
+        "docs/feature-flags > Introduction",
+        "docs/feature-flags > Where you can use it",
+        "docs/feature-flags > Where its data comes from",
+        "pricing > Feature flags & Experiments",
+        "docs/experiments > Where its data comes from"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Qué puedo analizar con product analytics?",
+      "expected": [
+        "docs/product-analytics > Introduction"
+      ],
+      "found": [
+        "docs/product-analytics > Introduction",
+        "docs/product-analytics > Where its data comes from",
+        "pricing > Product analytics",
+        "docs/product-analytics > Where you can use it",
+        "pricing > Group analytics"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Cómo funcionan los experimentos?",
+      "expected": [
+        "docs/experiments > Introduction"
+      ],
+      "found": [
+        "docs/experiments > Introduction",
+        "docs/experiments > Where its data comes from",
+        "docs/experiments > Where you can use it",
+        "pricing > Feature flags & Experiments",
+        "docs/billing/common-questions > What does each product bill for?"
+      ],
+      "rank": 1
+    },
+    {
+      "question": "¿Qué tecnologías usa PostHog por dentro?",
+      "expected": [
+        "docs/how-posthog-works > Broad overview",
+        "docs/how-posthog-works > Zooming closer",
+        "docs/how-posthog-works > Infrastructure view"
+      ],
+      "found": [
+        "docs/how-posthog-works > Broad overview",
+        "docs/getting-started/install > Libraries",
+        "docs/getting-started/install > Single",
+        "docs/getting-started/install > Libraries",
+        "pricing > Introduction"
+      ],
+      "rank": 1
+    }
+  ]
+}
