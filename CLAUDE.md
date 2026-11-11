@@ -12,7 +12,8 @@ de producción).
 - Python 3.12, gestionado con uv (`uv add`, `uv run`, `uv sync`; no pip)
 - FastAPI + uvicorn
 - pydantic-settings para la configuración (lee `.env`)
-- OpenAI API (Responses API), modelo `gpt-5-mini` (agente y juez configurables en `app/config.py`)
+- OpenAI API (Responses API): agente con `gpt-6-luna` (elegido frente a gpt-5-mini, ver
+  `evals/baselines/`), embeddings con `text-embedding-3-small`; modelos en `app/config.py`
 - Postgres 17 + pgvector en Docker; SQLAlchemy 2 + psycopg 3; migraciones con Alembic
 - Más adelante: despliegue en la nube, GitHub Actions
 
@@ -20,10 +21,19 @@ de producción).
 - `app/main.py`: aplicación FastAPI y endpoints (`/health`, `/chat`)
 - `app/config.py`: ajustes desde `.env` (`OPENAI_API_KEY`, `DATABASE_URL`, modelos)
 - `app/db.py`: engine y sesión de SQLAlchemy
-- `app/models.py`: tablas (`conversations`, `messages`, `meetings`, `leads`)
+- `app/models.py`: tablas (`conversations`, `messages`, `meetings`, `leads`, `doc_chunks`)
 - `app/agent/agent.py`: bucle del agente (Responses API + tool calling) y system prompt
-- `app/agent/tools.py`: herramientas (`get_available_slots`, `book_meeting`, `qualify_lead`),
-  reglas de cualificación y calendario falso (constantes al inicio del archivo)
+- `app/agent/tools.py`: herramientas (`search_docs`, `get_available_slots`, `book_meeting`,
+  `qualify_lead`), reglas de cualificación, calendario falso y `SEARCH_RESULTS`
+  (constantes al inicio del archivo)
+- `app/rag/chunking.py`: trocea las páginas por secciones `##`/`###` (`MAX_CHUNK_CHARS`...)
+- `app/rag/store.py`: embeddings (`embed_texts`), guardar fichas (`replace_chunks`) y
+  búsqueda por distancia coseno con pgvector (`search_chunks`)
+- `scripts/ingest_docs.py`: trocea, genera embeddings y llena `doc_chunks`
+  (`uv run python -m scripts.ingest_docs`; repetir si cambian las docs o el troceado)
+- `scripts/compare_models.py` + `evals/scenarios.json`: mismas conversaciones con varios
+  modelos, comprobaciones automáticas; resultados en `evals/results/` (fuera de git) y
+  líneas base en `evals/baselines/` (en git)
 - `alembic/`: migraciones de la base de datos
 - `Dockerfile`, `docker-compose.yml`: servicios `db` (Postgres + pgvector) y `app`
 - `scripts/download_docs.py`: descarga las 10 páginas de PostHog (lista `PAGES`) a `data/docs/`
@@ -33,7 +43,8 @@ de producción).
 - `tests/`: pruebas con pytest
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
-  - `test_qualification.py`, `test_chat.py`, `test_booking.py`
+  - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_leads_dataset.py`,
+    `test_chunking.py`, `test_store.py`, `test_search.py`
 
 Tests: `docker compose up -d db` + `uv run pytest -v`. Usan la base de datos `sales_test`
 (tu `DATABASE_URL` con el nombre cambiado, o `TEST_DATABASE_URL` si existe); se niegan a
@@ -53,12 +64,20 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 2. RAG: ingesta, chunking, embeddings, pgvector, métricas de recuperación
 3. Orquestación multiagente (cualificación, pitch), comparando LangGraph con hacerlo a mano
 4. Evaluación (LLM-as-judge, tests de regresión) y despliegue en la nube
+   - Métricas del juez: **tool calling accuracy** (herramienta y argumentos correctos),
+     **qualification accuracy** (datos extraídos), **RAG faithfulness** (responde solo con lo
+     que dicen las fichas devueltas, sin inventar funcionalidades), **booking compliance**
+     (respeta las reglas de reserva y no promete reuniones ni acciones que no ocurrieron).
+   - Comparar de nuevo gpt-5-mini vs gpt-6-luna con estas métricas. gpt-5-mini se retira en
+     diciembre de 2026: usar la línea base guardada en `evals/baselines/` (conversaciones y
+     resultados de herramientas), que el juez puede puntuar sin volver a llamar al modelo.
 
-Estado actual: fase 1 completa, con tests (17). Producto elegido: **PostHog**
-(docs en el repo `PostHog/posthog.com`, carpeta `contents/docs/`, licencia MIT; también
-`posthog.com/llms.txt` y páginas en `.md`). Siguiente: fase 2 (RAG), con la herramienta
-`buscar_info`. Pendiente: ajustar prompt/reglas de cualificación a PostHog (p. ej. sugerir
-el plan gratuito a leads no cualificados).
+Estado actual: fase 1 completa con CI. Fase 2 casi completa: corpus de 10 páginas de
+**PostHog** → 112 fichas en pgvector, herramienta `search_docs` funcionando con citas.
+Agente migrado a `gpt-6-luna` (gpt-5-mini se retira en diciembre de 2026).
+Siguiente: medir la recuperación (20-30 preguntas con su ficha esperada: hit rate y MRR).
+Pendiente: ajustar el prompt para leads no cualificados (no enseñar horarios, sugerir el
+plan gratuito); no citar fuentes cuando la respuesta es "no lo sé".
 
 ## Cómo trabajar conmigo
 - Soy AI engineer (ML clásico y datos) pero nueva en FastAPI, RAG, Docker, cloud y agentes.
