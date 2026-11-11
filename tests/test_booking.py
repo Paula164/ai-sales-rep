@@ -50,6 +50,32 @@ def test_unqualified_lead_cannot_book(client, fake_openai, db):
     assert count_meetings(db) == 0
 
 
+def test_qualified_lead_sees_slots(client, fake_openai):
+    fake_openai.script(
+        [tool_call("qualify_lead", **lead_data())],
+        [tool_call("get_available_slots")],
+        "Estos son los huecos libres.",
+    )
+
+    client.post("/chat", json={"message": "Quiero una demo"})
+
+    assert len(fake_openai.last_tool_results()[-1]["slots"]) > 0
+
+
+def test_unqualified_lead_sees_no_slots(client, fake_openai):
+    fake_openai.script(
+        [tool_call("qualify_lead", **lead_data(company_size=3))],
+        [tool_call("get_available_slots")],
+        "Las demos son para equipos más grandes, pero puedes empezar gratis.",
+    )
+
+    client.post("/chat", json={"message": "Quiero una demo"})
+
+    result = fake_openai.last_tool_results()[-1]
+    assert "slots" not in result
+    assert "free tier" in result["error"]
+
+
 def test_qualify_lead_keeps_known_values(client, fake_openai, db):
     nothing_known = {field: None for field in lead_data()}
     fake_openai.script(

@@ -66,12 +66,8 @@ def _free_slots(ctx: ToolContext) -> list[datetime]:
     return [slot for slot in _calendar_slots() if slot not in booked]
 
 
-def get_available_slots(ctx: ToolContext) -> list[str]:
-    return [slot.isoformat() for slot in _free_slots(ctx)[:MAX_SLOTS_OFFERED]]
-
-
-def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict:
-    lead = ctx.conversation.lead
+def _meeting_refusal(lead: Lead | None) -> dict | None:
+    """Why this lead can't get a meeting yet, or None if it can."""
     if lead is None or lead.status == "in_progress":
         missing = missing_lead_fields(lead) if lead else list(REQUIRED_LEAD_FIELDS)
         return {
@@ -81,10 +77,24 @@ def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict:
     if lead.status == "not_qualified":
         return {
             "error": (
-                "Demos are only for qualified leads; do not book. Tell the user "
-                "honestly and keep helping them in the chat."
+                "Demos are only for qualified leads: do not offer times or book. "
+                "Tell the user honestly, then suggest starting on PostHog's free tier "
+                "and, if they are an early-stage startup, the startup program. "
+                "Use search_docs for the details."
             )
         }
+    return None
+
+
+def get_available_slots(ctx: ToolContext) -> dict:
+    if refusal := _meeting_refusal(ctx.conversation.lead):
+        return refusal
+    return {"slots": [slot.isoformat() for slot in _free_slots(ctx)[:MAX_SLOTS_OFFERED]]}
+
+
+def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict:
+    if refusal := _meeting_refusal(ctx.conversation.lead):
+        return refusal
     if "@" not in email:
         return {"error": "Invalid email. Ask the user for a valid email address."}
     try:

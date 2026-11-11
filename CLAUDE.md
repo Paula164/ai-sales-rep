@@ -62,8 +62,24 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 ## Plan por fases
 1. Agente básico con tool calling + API FastAPI + estado en Postgres + Docker
 2. RAG: ingesta, chunking, embeddings, pgvector, métricas de recuperación
-3. Orquestación multiagente (cualificación, pitch), comparando LangGraph con hacerlo a mano
-4. Evaluación (LLM-as-judge, tests de regresión) y despliegue en la nube
+   - Antes de seguir: ajustar el prompt (leads no cualificados, "no lo sé" sin citas) y
+     aprender búsqueda híbrida (embeddings + texto completo de Postgres).
+3. Semanas 5-8 (6 h/semana): al terminar, el chat es multiagente, recuerda al lead, agenda con
+   aprobación humana y se mide con un conjunto de evaluación.
+   - S5 · LangGraph: un nodo por etapa (saludo, cualificación, propuesta) como subagentes;
+     cualificación con salida estructurada (presupuesto, urgencia, encaje, puntuación); tests por
+     nodo; versión a mano del mismo flujo para comparar. Entregable: el grafo funciona con los
+     30 leads. Aprende: estado, nodos y aristas.
+   - S6 · Memoria: conversación y lead en Postgres; checkpoints de LangGraph para retomar;
+     decidir qué se recuerda y qué se olvida (en el README). Entregable: retoma una
+     conversación de ayer.
+   - S7 · MCP y aprobación humana: servidor MCP en Python con el calendario simulado; el agente
+     lo consume; aprobación humana antes de confirmar. Entregable: cita solo si alguien la aprueba.
+   - S8 · Evaluación v1: 30 casos con respuesta esperada; métricas de fundamentación,
+     cualificación y uso de herramientas; juez LLM, subconjunto en CI, conversaciones
+     sintéticas como regresión con informe antes/después de cambiar un prompt. Entregable: tabla
+     con la nota del sistema y qué falla.
+4. Evaluación completa y despliegue en la nube
    - Métricas del juez: **tool calling accuracy** (herramienta y argumentos correctos),
      **qualification accuracy** (datos extraídos), **RAG faithfulness** (responde solo con lo
      que dicen las fichas devueltas, sin inventar funcionalidades), **booking compliance**
@@ -78,8 +94,10 @@ Agente migrado a `gpt-6-luna` (gpt-5-mini se retira en diciembre de 2026).
 Recuperación medida (`scripts/eval_retrieval.py` + `evals/retrieval_questions.json`, 25 preguntas):
 hit_rate@1=0.80, @3=0.96, MRR=0.87 (línea base en `evals/baselines/2026-11-11_retrieval.json`).
 Fallo conocido: siglas en tablas (SSO/HIPAA) → probar búsqueda híbrida (embeddings + texto completo).
-Pendiente: ajustar el prompt para leads no cualificados (no enseñar horarios, sugerir el
-plan gratuito); no citar fuentes cuando la respuesta es "no lo sé".
+Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
+código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
+Siguiente: búsqueda híbrida. Para el juez (S8): el agente llama a `qualify_lead` en cada turno
+aunque no haya datos nuevos y repite `search_docs` con la misma pregunta.
 
 ## Cómo trabajar conmigo
 - Soy AI engineer (ML clásico y datos) pero nueva en FastAPI, RAG, Docker, cloud y agentes.
