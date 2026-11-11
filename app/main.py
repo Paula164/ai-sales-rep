@@ -53,7 +53,12 @@ def chat(
 
     history = [{"role": m.role, "content": m.content} for m in conversation.messages]
     user_message = {"role": "user", "content": request.message}
-    ctx = ToolContext(session=session, conversation=conversation)
+    ctx = ToolContext(
+        session=session,
+        conversation=conversation,
+        client=client,
+        embedding_model=settings.embedding_model,
+    )
     reply = run_agent(client, settings.agent_model, history + [user_message], ctx)
 
     conversation.messages.append(Message(role="user", content=request.message))

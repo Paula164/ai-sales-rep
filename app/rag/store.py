@@ -1,5 +1,5 @@
 from openai import OpenAI
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import DocChunk
@@ -27,3 +27,12 @@ def replace_chunks(session: Session, client: OpenAI, model: str, chunks: list[Ch
         for chunk, embedding in zip(chunks, embeddings, strict=True)
     )
     return len(chunks)
+
+
+def search_chunks(
+    session: Session, client: OpenAI, model: str, query: str, limit: int
+) -> list[DocChunk]:
+    """The `limit` chunks closest in meaning to `query` (cosine distance, nearest first)."""
+    [query_embedding] = embed_texts(client, model, [query])
+    distance = DocChunk.embedding.cosine_distance(query_embedding)
+    return list(session.scalars(select(DocChunk).order_by(distance).limit(limit)))

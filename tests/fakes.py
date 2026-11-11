@@ -15,6 +15,18 @@ def tool_call(name: str, /, **arguments) -> SimpleNamespace:
     )
 
 
+class FakeEmbeddingsAPI:
+    """Stands in for client.embeddings: returns `vector` for every text it gets."""
+
+    def __init__(self):
+        self.vector = None  # each test sets the query vector it wants
+        self.inputs = []  # every text we were asked to embed
+
+    def create(self, model, input):
+        self.inputs.extend(input)
+        return SimpleNamespace(data=[SimpleNamespace(embedding=self.vector) for _ in input])
+
+
 class FakeOpenAI:
     """Stands in for the OpenAI client and replays a script of model outputs.
 
@@ -26,6 +38,7 @@ class FakeOpenAI:
 
     def __init__(self):
         self.responses = self  # so our code can call client.responses.create(...)
+        self.embeddings = FakeEmbeddingsAPI()  # and client.embeddings.create(...)
         self.steps = []
         self.requests = []
 

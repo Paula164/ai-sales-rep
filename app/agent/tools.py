@@ -2,10 +2,12 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from openai import OpenAI
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Conversation, Lead, Meeting
+from app.rag.store import search_chunks
 
 TIMEZONE = ZoneInfo("Europe/Madrid")
 
@@ -19,6 +21,9 @@ MIN_COMPANY_SIZE = 10
 QUALIFYING_TIMELINES = {"now", "1-3 months"}
 REQUIRED_LEAD_FIELDS = ("company_size", "use_case", "timeline")
 
+# RAG: how many doc chunks the model gets per search.
+SEARCH_RESULTS = 3
+
 
 @dataclass
 class ToolContext:
@@ -26,6 +31,20 @@ class ToolContext:
 
     session: Session
     conversation: Conversation
+    client: OpenAI  # to embed search queries
+    embedding_model: str
+
+
+def search_docs(ctx: ToolContext, query: str) -> dict:
+    chunks = search_chunks(
+        ctx.session, ctx.client, ctx.embedding_model, query, SEARCH_RESULTS
+    )
+    return {
+        "results": [
+            {"source": chunk.source, "section": chunk.section, "text": chunk.text}
+            for chunk in chunks
+        ]
+    }
 
 
 def _calendar_slots() -> list[datetime]:
@@ -131,6 +150,29 @@ def qualify_lead(
 TOOLS = [
     {
         "type": "function",
+        "name": "search_docs",
+        "description": (
+            "Search the PostHog documentation. Use it before answering any question "
+            "about PostHog's products, features, pricing, setup or privacy."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": (
+                        "A short, self-contained search query in English, "
+                        "e.g. 'session replay pricing'."
+                    ),
+                },
+            },
+            "required": ["query"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "type": "function",
         "name": "get_available_slots",
         "description": (
             "Get the available time slots for a demo meeting with the sales team. "
@@ -206,6 +248,7 @@ TOOLS = [
 ]
 
 TOOL_FUNCTIONS = {
+    "search_docs": search_docs,
     "get_available_slots": get_available_slots,
     "book_meeting": book_meeting,
     "qualify_lead": qualify_lead,
