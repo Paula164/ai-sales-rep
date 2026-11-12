@@ -50,3 +50,27 @@ def test_search_embeds_the_model_query_not_the_user_message(client, fake_openai,
     client.post("/chat", json={"message": "¿Y eso cuánto me costaría?"})
 
     assert fake_openai.embeddings.inputs == ["session replay pricing"]
+
+
+def test_search_docs_also_matches_exact_words(client, fake_openai, db):
+    add_chunk(db, "security", axis(0))
+    db.add(
+        DocChunk(
+            source="https://posthog.com/pricing",
+            title="Pricing",
+            section="platform-packages",
+            text="Boost: HIPAA BAA, SSO enforcement",
+            embedding=axis(1),
+        )
+    )
+    db.commit()
+    fake_openai.embeddings.vector = axis(0)  # by meaning alone, "security" would win
+    fake_openai.script(
+        [tool_call("search_docs", query="SSO HIPAA")],
+        "Sí, en el paquete Boost.",
+    )
+
+    client.post("/chat", json={"message": "¿Tenéis SSO y HIPAA?"})
+
+    results = fake_openai.last_tool_results()[-1]["results"]
+    assert results[0]["section"] == "platform-packages"

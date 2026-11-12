@@ -28,7 +28,8 @@ de producción).
   (constantes al inicio del archivo)
 - `app/rag/chunking.py`: trocea las páginas por secciones `##`/`###` (`MAX_CHUNK_CHARS`...)
 - `app/rag/store.py`: embeddings (`embed_texts`), guardar fichas (`replace_chunks`) y
-  búsqueda por distancia coseno con pgvector (`search_chunks`)
+  búsqueda híbrida (`search_chunks` → `hybrid_chunks`): significado (`nearest_chunks`, coseno
+  en pgvector) + palabras (`keyword_chunks`, texto completo de Postgres), combinadas con RRF (`fuse`)
 - `scripts/ingest_docs.py`: trocea, genera embeddings y llena `doc_chunks`
   (`uv run python -m scripts.ingest_docs`; repetir si cambian las docs o el troceado)
 - `scripts/compare_models.py` + `evals/scenarios.json`: mismas conversaciones con varios
@@ -44,7 +45,8 @@ de producción).
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
   - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_leads_dataset.py`,
-    `test_chunking.py`, `test_store.py`, `test_search.py`, `test_retrieval_metrics.py`
+    `test_chunking.py`, `test_store.py`, `test_search.py`, `test_hybrid.py`,
+    `test_retrieval_metrics.py`
 
 Tests: `docker compose up -d db` + `uv run pytest -v`. Usan la base de datos `sales_test`
 (tu `DATABASE_URL` con el nombre cambiado, o `TEST_DATABASE_URL` si existe); se niegan a
@@ -62,7 +64,7 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 ## Plan por fases
 1. Agente básico con tool calling + API FastAPI + estado en Postgres + Docker
 2. RAG: ingesta, chunking, embeddings, pgvector, métricas de recuperación
-   - Antes de seguir: ajustar el prompt (leads no cualificados, "no lo sé" sin citas) y
+   - Hecho: ajustar el prompt (leads no cualificados, "no lo sé" sin citas) y
      aprender búsqueda híbrida (embeddings + texto completo de Postgres).
 3. Semanas 5-8 (6 h/semana): al terminar, el chat es multiagente, recuerda al lead, agenda con
    aprobación humana y se mide con un conjunto de evaluación.
@@ -91,12 +93,15 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 Estado actual: fase 1 completa con CI. Fase 2 casi completa: corpus de 10 páginas de
 **PostHog** → 112 fichas en pgvector, herramienta `search_docs` funcionando con citas.
 Agente migrado a `gpt-6-luna` (gpt-5-mini se retira en diciembre de 2026).
-Recuperación medida (`scripts/eval_retrieval.py` + `evals/retrieval_questions.json`, 25 preguntas):
-hit_rate@1=0.80, @3=0.96, MRR=0.87 (línea base en `evals/baselines/2026-11-11_retrieval.json`).
-Fallo conocido: siglas en tablas (SSO/HIPAA) → probar búsqueda híbrida (embeddings + texto completo).
+Recuperación medida (`scripts/eval_retrieval.py` + `evals/retrieval_questions.json`, 25 preguntas,
+cada una con la pregunta del lead y la query en inglés del agente). Búsqueda híbrida activada:
+hit_rate@1=0.84, @3=1.00, MRR=0.92 con queries en inglés (solo embeddings: 0.80 / 0.96 / 0.87).
+Con preguntas en español la híbrida empeora: depende de que el agente busque en inglés.
+Líneas base en `evals/baselines/2026-11-1*_retrieval*.json`.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
-Siguiente: búsqueda híbrida. Para el juez (S8): el agente llama a `qualify_lead` en cada turno
+Siguiente: semana 5 (LangGraph). Para el juez (S8): comprobar que las queries de
+`search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta.
 
 ## Cómo trabajar conmigo

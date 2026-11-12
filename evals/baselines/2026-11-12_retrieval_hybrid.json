@@ -1,0 +1,1231 @@
+{
+  "date": "2026-11-12",
+  "setup": {
+    "embedding_model": "text-embedding-3-small",
+    "chunks": 112,
+    "max_chunk_chars": 1500,
+    "top_k": 5,
+    "hybrid": "pgvector cosine + Postgres full-text (OR of words, ts_rank), 20 candidates each, RRF k=60",
+    "texts": {
+      "question": "the lead's own question (mostly Spanish)",
+      "query": "short English query as the agent would write it (hand-written)"
+    }
+  },
+  "decision": "search_docs uses query/hybrid: best hit_rate@3 (1.00) and MRR (0.92). Hybrid needs English queries.",
+  "metrics": {
+    "question/vector": {
+      "hit_rate@1": 0.8,
+      "hit_rate@3": 0.96,
+      "hit_rate@5": 0.96,
+      "mrr@5": 0.8733333333333333
+    },
+    "question/hybrid": {
+      "hit_rate@1": 0.72,
+      "hit_rate@3": 0.88,
+      "hit_rate@5": 0.92,
+      "mrr@5": 0.8013333333333335
+    },
+    "query/vector": {
+      "hit_rate@1": 0.8,
+      "hit_rate@3": 0.96,
+      "hit_rate@5": 0.96,
+      "mrr@5": 0.8733333333333333
+    },
+    "query/hybrid": {
+      "hit_rate@1": 0.84,
+      "hit_rate@3": 1.0,
+      "hit_rate@5": 1.0,
+      "mrr@5": 0.92
+    }
+  },
+  "questions": [
+    {
+      "question": "¿Puedo probar PostHog gratis?",
+      "query": "free trial",
+      "expected": [
+        "docs/billing/common-questions > Can I have a trial?",
+        "pricing > How pricing works"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > Introduction",
+          "docs/billing/common-questions > Can I have a trial?",
+          "pricing > How pricing works",
+          "pricing > Other discounts",
+          "pricing > Logs"
+        ],
+        "rank": 2
+      },
+      "question/hybrid": {
+        "found": [
+          "pricing > How pricing works",
+          "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+          "docs/experiments > Where you can use it",
+          "pricing > PostHog AI",
+          "pricing > Introduction"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/billing/common-questions > Can I have a trial?",
+          "pricing > Mobile session replay",
+          "pricing > Replay vision",
+          "pricing > Session replay",
+          "pricing > How pricing works"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Can I have a trial?",
+          "pricing > How pricing works",
+          "pricing > Other discounts",
+          "pricing > Feature flags & Experiments",
+          "pricing > Session replay"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Cuánto cuesta session replay?",
+      "query": "session replay pricing",
+      "expected": [
+        "pricing > Session replay"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > Session replay",
+          "pricing > Mobile session replay",
+          "pricing > Replay vision",
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Introduction"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/session-replay > Where its data comes from",
+          "pricing > Mobile session replay",
+          "pricing > Session replay",
+          "docs/session-replay > Where you can use it",
+          "docs/session-replay > Introduction"
+        ],
+        "rank": 3
+      },
+      "query/vector": {
+        "found": [
+          "pricing > Session replay",
+          "pricing > Mobile session replay",
+          "pricing > Replay vision",
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Introduction"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > Mobile session replay",
+          "pricing > Session replay",
+          "pricing > Replay vision",
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Introduction"
+        ],
+        "rank": 2
+      }
+    },
+    {
+      "question": "How much do feature flags cost?",
+      "query": "feature flags pricing",
+      "expected": [
+        "pricing > Feature flags & Experiments"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Introduction",
+          "docs/feature-flags > Where its data comes from",
+          "docs/feature-flags > Where you can use it",
+          "pricing > Platform Packages"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/feature-flags > Introduction",
+          "pricing > Feature flags & Experiments",
+          "docs/billing/common-questions > What does each product bill for?",
+          "docs/feature-flags > Where its data comes from",
+          "docs/feature-flags > Where you can use it"
+        ],
+        "rank": 2
+      },
+      "query/vector": {
+        "found": [
+          "docs/feature-flags > Introduction",
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Where you can use it",
+          "docs/feature-flags > Where its data comes from",
+          "pricing > Platform Packages"
+        ],
+        "rank": 2
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Introduction",
+          "pricing > Platform Packages",
+          "pricing > Definitions",
+          "docs/feature-flags > Where you can use it"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
+      "query": "experiments pricing separate from feature flags",
+      "expected": [
+        "pricing > Feature flags & Experiments"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Introduction",
+          "docs/experiments > Where its data comes from",
+          "docs/experiments > Introduction",
+          "docs/feature-flags > Where its data comes from"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/feature-flags > Introduction",
+          "pricing > Feature flags & Experiments",
+          "docs/experiments > Where its data comes from",
+          "docs/billing/common-questions > What does each product bill for?",
+          "docs/feature-flags > Where its data comes from"
+        ],
+        "rank": 2
+      },
+      "query/vector": {
+        "found": [
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Introduction",
+          "docs/experiments > Where its data comes from",
+          "docs/experiments > Introduction",
+          "docs/feature-flags > Where its data comes from"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > Feature flags & Experiments",
+          "docs/experiments > Where its data comes from",
+          "docs/feature-flags > Introduction",
+          "docs/experiments > Introduction",
+          "docs/billing/common-questions > What does each product bill for?"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Tenéis descuento para startups?",
+      "query": "startup discount",
+      "expected": [
+        "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+        "pricing > Other discounts"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > Other discounts",
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Platform Packages",
+          "pricing > Destinations"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > Other discounts",
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Platform Packages",
+          "pricing > Destinations"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "pricing > Other discounts",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Destinations",
+          "pricing > Platform Packages"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > Other discounts",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Destinations",
+          "pricing > Platform Packages"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Hay descuento si pago un año por adelantado?",
+      "query": "annual plan discount",
+      "expected": [
+        "pricing > Volume discounts for annual commitments"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Other discounts",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "docs/billing/common-questions > Can I have a trial?",
+          "pricing > Replay vision"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Other discounts",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "docs/billing/common-questions > Can I have a trial?",
+          "pricing > Replay vision"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Other discounts",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > Platform Packages",
+          "pricing > How pricing works"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Other discounts",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > How pricing works",
+          "pricing > Platform Packages"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
+      "query": "set spending limit",
+      "expected": [
+        "docs/billing/common-questions > Can I set a billing limit?"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > Can someone see usage and spend without being an admin?",
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+          "docs/billing/common-questions > Can I have a trial?"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > Can someone see usage and spend without being an admin?",
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+          "docs/billing/common-questions > Can I have a trial?"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/privacy/data-storage > Terminal",
+          "docs/privacy/data-storage > Terminal",
+          "docs/privacy/data-storage > Terminal",
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > Can someone see usage and spend without being an admin?",
+          "pricing > Logs custom retention",
+          "pricing > Self-driving inbox (usage-based)"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
+      "query": "what happens to events when billing limit reached",
+      "expected": [
+        "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > What does each product bill for?",
+          "pricing > Identified events",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > What does each product bill for?",
+          "pricing > Identified events",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > What does each product bill for?",
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > Do projects share usage and free allowances?",
+          "docs/billing/common-questions > What does the price of an event include?"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Are events or replays dropped when I reach billing limits?",
+          "docs/billing/common-questions > What does each product bill for?",
+          "docs/billing/common-questions > Can I set a billing limit?",
+          "docs/billing/common-questions > Do projects share usage and free allowances?",
+          "docs/billing/common-questions > What does each product bill for?"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
+      "query": "free tier per project staging production",
+      "expected": [
+        "docs/billing/common-questions > Do projects share usage and free allowances?"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/billing/common-questions > Do projects share usage and free allowances?",
+          "pricing > How pricing works",
+          "pricing > Platform Packages",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "docs/getting-started/install > Frameworks and languages"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Do projects share usage and free allowances?",
+          "docs/billing/common-questions > I'm an early-stage startup or non-profit, can I get a discount?",
+          "pricing > Other discounts",
+          "pricing > How pricing works",
+          "pricing > Platform Packages"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/billing/common-questions > Do projects share usage and free allowances?",
+          "pricing > How pricing works",
+          "pricing > Platform Packages",
+          "pricing > Feature flags & Experiments",
+          "pricing > Other discounts"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/billing/common-questions > Do projects share usage and free allowances?",
+          "pricing > How pricing works",
+          "pricing > Feature flags & Experiments",
+          "pricing > Introduction",
+          "pricing > Group analytics"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Cómo estimo cuánto me va a costar PostHog?",
+      "query": "estimate monthly cost",
+      "expected": [
+        "docs/billing/common-questions > How do I estimate how much PostHog will cost?"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > Introduction",
+          "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+          "pricing > How pricing works",
+          "pricing > Sources",
+          "pricing > Data pipelines"
+        ],
+        "rank": 2
+      },
+      "question/hybrid": {
+        "found": [
+          "pricing > How pricing works",
+          "pricing > PostHog AI",
+          "pricing > Introduction",
+          "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+          "docs/billing/common-questions > How do I estimate how much PostHog will cost?"
+        ],
+        "rank": 5
+      },
+      "query/vector": {
+        "found": [
+          "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+          "pricing > AI Observability",
+          "pricing > Identified events",
+          "pricing > Volume discounts for annual commitments",
+          "pricing > Destinations"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/billing/common-questions > How do I estimate how much PostHog will cost?",
+          "pricing > How pricing works",
+          "pricing > AI Observability",
+          "pricing > Product analytics",
+          "pricing > Logs custom retention"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "Does PostHog charge per seat?",
+      "query": "pricing per seat",
+      "expected": [
+        "pricing > How pricing works"
+      ],
+      "question/vector": {
+        "found": [
+          "pricing > How pricing works",
+          "pricing > Introduction",
+          "pricing > Sources",
+          "pricing > PostHog Desktop (usage-based)",
+          "pricing > Definitions"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "pricing > How pricing works",
+          "pricing > PostHog Desktop (usage-based)",
+          "pricing > Sources",
+          "pricing > PostHog AI",
+          "pricing > Logs"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "pricing > Platform Packages",
+          "pricing > Definitions",
+          "pricing > How pricing works",
+          "pricing > Introduction",
+          "pricing > Session replay"
+        ],
+        "rank": 3
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > How pricing works",
+          "pricing > Session replay",
+          "pricing > PostHog Desktop (usage-based)",
+          "pricing > Sources",
+          "pricing > Self-driving inbox (usage-based)"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Tenéis SSO y HIPAA?",
+      "query": "SSO HIPAA",
+      "expected": [
+        "pricing > Platform Packages"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/gdpr-compliance > Data must be handled securely",
+          "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+          "docs/privacy/gdpr-compliance > Features to manage PII",
+          "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"
+        ],
+        "rank": null
+      },
+      "question/hybrid": {
+        "found": [
+          "pricing > Platform Packages",
+          "docs/privacy/gdpr-compliance > Data must be handled securely",
+          "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+          "pricing > Other discounts",
+          "docs/privacy/gdpr-compliance > Features to manage PII"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/gdpr-compliance > Data must be handled securely",
+          "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+          "docs/privacy/gdpr-compliance > Features to manage PII",
+          "docs/privacy/gdpr-compliance > What data is protected under GDPR?",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store"
+        ],
+        "rank": null
+      },
+      "query/hybrid": {
+        "found": [
+          "pricing > Platform Packages",
+          "docs/privacy/gdpr-compliance > Data must be handled securely",
+          "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+          "docs/privacy/gdpr-compliance > Features to manage PII",
+          "docs/privacy/gdpr-compliance > What data is protected under GDPR?"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Dónde se guardan los datos si estoy en Europa?",
+      "query": "EU data storage location",
+      "expected": [
+        "docs/privacy/data-storage > Data storage location",
+        "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+        "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/data-storage > Introduction",
+          "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/data-storage > Introduction",
+          "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/data-storage > Introduction",
+          "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+          "docs/privacy/gdpr-compliance > What data is protected under GDPR?"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+          "docs/privacy/data-storage > Introduction",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/privacy/gdpr-compliance > What data is protected under GDPR?"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿PostHog cumple con el GDPR?",
+      "query": "GDPR compliance",
+      "expected": [
+        "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+        "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/gdpr-compliance > Data must be handled securely",
+          "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+          "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+          "docs/privacy/gdpr-compliance > Step 4: Configure consent"
+        ],
+        "rank": 3
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+          "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/privacy/gdpr-compliance > Step 4: Configure consent",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/gdpr-compliance > Data must be handled securely",
+          "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?",
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"
+        ],
+        "rank": 2
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance",
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider",
+          "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
+      "query": "delete user data request",
+      "expected": [
+        "docs/privacy/data-storage > Right to be forgotten",
+        "docs/privacy/data-storage > Manual data deletion",
+        "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/data-storage > Manual data deletion",
+          "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+          "docs/privacy/data-storage > Right to be forgotten",
+          "docs/privacy/data-storage > Data deletion",
+          "docs/privacy/data-storage > Terminal"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Manual data deletion",
+          "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+          "docs/privacy/data-storage > Right to be forgotten",
+          "docs/privacy/data-storage > Data deletion",
+          "docs/privacy/data-storage > Terminal"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/data-storage > Data deletion",
+          "docs/privacy/data-storage > Manual data deletion",
+          "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+          "docs/privacy/data-storage > Right to be forgotten",
+          "docs/privacy/data-storage > Data deletion"
+        ],
+        "rank": 2
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Right to be forgotten",
+          "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+          "docs/privacy/data-storage > Data deletion",
+          "docs/privacy/data-storage > Asynchronous data deletion",
+          "docs/privacy/data-storage > Python"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Se puede evitar guardar las direcciones IP?",
+      "query": "disable IP address collection",
+      "expected": [
+        "docs/privacy/data-storage > Discarding IP addresses at project level"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/data-storage > Discarding IP addresses at project level",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/privacy/data-storage > Discarding IP addresses at project level"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Discarding IP addresses at project level",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/privacy/data-storage > Discarding IP addresses at project level"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/data-storage > Discarding IP addresses at project level",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/privacy/data-storage > Discarding IP addresses at project level"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Discarding IP addresses at project level",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/privacy/data-storage > Discarding IP addresses at project level"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Cuánto tiempo guardáis los datos?",
+      "query": "data retention period",
+      "expected": [
+        "docs/privacy/data-storage > Data retention"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/data-storage > Data retention",
+          "docs/privacy/data-storage > Asynchronous data deletion",
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/data-storage > JavaScript",
+          "docs/privacy/data-storage > JavaScript"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Data retention",
+          "docs/privacy/data-storage > Asynchronous data deletion",
+          "docs/privacy/data-storage > Data storage location",
+          "docs/privacy/data-storage > JavaScript",
+          "docs/privacy/data-storage > JavaScript"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/data-storage > Data retention",
+          "docs/privacy/data-storage > Data deletion",
+          "docs/privacy/data-storage > Asynchronous data deletion",
+          "pricing > Logs custom retention",
+          "docs/privacy/data-storage > Data storage location"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/privacy/data-storage > Data retention",
+          "docs/privacy/data-storage > Data deletion",
+          "pricing > Logs custom retention",
+          "docs/privacy/data-storage > Asynchronous data deletion",
+          "docs/privacy/gdpr-compliance > Data must be handled securely"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
+      "query": "cookie consent",
+      "expected": [
+        "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+        "docs/privacy/gdpr-compliance > Step 4: Configure consent"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+          "docs/privacy/gdpr-compliance > Step 4: Configure consent",
+          "docs/privacy/gdpr-compliance > Further reading",
+          "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests",
+          "docs/privacy/gdpr-compliance > Data must be handled securely"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+          "docs/privacy/gdpr-compliance > Further reading",
+          "docs/privacy/gdpr-compliance > What data is protected under GDPR?",
+          "docs/privacy/gdpr-compliance > Step 4: Configure consent",
+          "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+          "docs/privacy/gdpr-compliance > Step 4: Configure consent",
+          "docs/privacy/gdpr-compliance > Further reading",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store",
+          "docs/getting-started/install > JS snippet"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/privacy/gdpr-compliance > You must acquire \"Unambiguous Consent\"",
+          "docs/privacy/gdpr-compliance > Step 4: Configure consent",
+          "docs/privacy/gdpr-compliance > Further reading",
+          "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?",
+          "docs/privacy/gdpr-compliance > Step 5: Control what you collect and store"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Cuál es la forma más rápida de instalar PostHog?",
+      "query": "fastest way to install",
+      "expected": [
+        "docs/getting-started/install > AI wizard"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/getting-started/install > AI wizard",
+          "docs/getting-started/install > Framework guides",
+          "docs/getting-started/install > Single",
+          "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+          "docs/getting-started/install > Batch"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+          "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+          "docs/getting-started/install > Frameworks and languages",
+          "pricing > How pricing works",
+          "docs/privacy/data-storage > Processing data before storage"
+        ],
+        "rank": null
+      },
+      "query/vector": {
+        "found": [
+          "docs/getting-started/install > AI wizard",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/getting-started/install > Framework guides",
+          "docs/getting-started/install > Framework guides",
+          "docs/getting-started/install > Frameworks and languages"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/getting-started/install > AI wizard",
+          "docs/getting-started/install > Framework guides",
+          "docs/getting-started/install > Framework guides",
+          "docs/getting-started/install > Frameworks and languages"
+        ],
+        "rank": 2
+      }
+    },
+    {
+      "question": "Can I send events from my backend with an HTTP API?",
+      "query": "HTTP API send events from backend",
+      "expected": [
+        "docs/getting-started/install > API",
+        "docs/getting-started/install > Sending events",
+        "docs/getting-started/install > Single",
+        "docs/getting-started/install > Batch"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/getting-started/install > API",
+          "docs/getting-started/install > Sending events",
+          "docs/getting-started/install > Single",
+          "docs/privacy/data-storage > JavaScript",
+          "docs/getting-started/install > Batch"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/getting-started/install > API",
+          "docs/getting-started/install > Sending events",
+          "docs/privacy/data-storage > Python",
+          "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+          "docs/how-posthog-works > Broad overview"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/getting-started/install > API",
+          "docs/getting-started/install > Sending events",
+          "docs/privacy/data-storage > JavaScript",
+          "docs/privacy/data-storage > JavaScript",
+          "docs/privacy/data-storage > JavaScript"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/getting-started/install > API",
+          "docs/getting-started/install > Sending events",
+          "docs/privacy/data-storage > Python",
+          "docs/how-posthog-works > Broad overview",
+          "docs/privacy/data-storage > Python"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Qué es session replay?",
+      "query": "what is session replay",
+      "expected": [
+        "docs/session-replay > Introduction"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Introduction",
+          "docs/session-replay > Where you can use it",
+          "pricing > Session replay",
+          "pricing > Mobile session replay"
+        ],
+        "rank": 2
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Introduction",
+          "docs/session-replay > Where you can use it",
+          "pricing > Mobile session replay",
+          "pricing > Session replay"
+        ],
+        "rank": 2
+      },
+      "query/vector": {
+        "found": [
+          "docs/session-replay > Introduction",
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Where you can use it",
+          "pricing > Session replay",
+          "pricing > Mobile session replay"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/session-replay > Where its data comes from",
+          "docs/session-replay > Introduction",
+          "docs/session-replay > Where you can use it",
+          "pricing > Mobile session replay",
+          "pricing > Session replay"
+        ],
+        "rank": 2
+      }
+    },
+    {
+      "question": "¿Para qué sirven los feature flags?",
+      "query": "what are feature flags used for",
+      "expected": [
+        "docs/feature-flags > Introduction"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/feature-flags > Introduction",
+          "docs/feature-flags > Where you can use it",
+          "docs/feature-flags > Where its data comes from",
+          "pricing > Feature flags & Experiments",
+          "docs/experiments > Where its data comes from"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/feature-flags > Introduction",
+          "docs/feature-flags > Where you can use it",
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Where its data comes from",
+          "docs/experiments > Where its data comes from"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/feature-flags > Introduction",
+          "docs/feature-flags > Where you can use it",
+          "docs/feature-flags > Where its data comes from",
+          "pricing > Feature flags & Experiments",
+          "docs/experiments > Where its data comes from"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/feature-flags > Where you can use it",
+          "docs/feature-flags > Introduction",
+          "docs/experiments > Where its data comes from",
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Where its data comes from"
+        ],
+        "rank": 2
+      }
+    },
+    {
+      "question": "¿Qué puedo analizar con product analytics?",
+      "query": "what can product analytics do",
+      "expected": [
+        "docs/product-analytics > Introduction"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/product-analytics > Introduction",
+          "docs/product-analytics > Where its data comes from",
+          "pricing > Product analytics",
+          "docs/product-analytics > Where you can use it",
+          "pricing > Group analytics"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/product-analytics > Introduction",
+          "pricing > Product analytics",
+          "docs/product-analytics > Where its data comes from",
+          "docs/product-analytics > Where you can use it",
+          "docs/billing/common-questions > What does each product bill for?"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/product-analytics > Introduction",
+          "docs/product-analytics > Where its data comes from",
+          "docs/product-analytics > Where you can use it",
+          "pricing > Product analytics",
+          "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/product-analytics > Introduction",
+          "docs/product-analytics > Where its data comes from",
+          "pricing > Product analytics",
+          "docs/product-analytics > Where you can use it",
+          "docs/billing/common-questions > What does each product bill for?"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Cómo funcionan los experimentos?",
+      "query": "how experiments work",
+      "expected": [
+        "docs/experiments > Introduction"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/experiments > Introduction",
+          "docs/experiments > Where its data comes from",
+          "docs/experiments > Where you can use it",
+          "pricing > Feature flags & Experiments",
+          "docs/billing/common-questions > What does each product bill for?"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/experiments > Introduction",
+          "docs/experiments > Where its data comes from",
+          "docs/experiments > Where you can use it",
+          "pricing > Feature flags & Experiments",
+          "docs/billing/common-questions > What does each product bill for?"
+        ],
+        "rank": 1
+      },
+      "query/vector": {
+        "found": [
+          "docs/experiments > Introduction",
+          "docs/experiments > Where its data comes from",
+          "docs/experiments > Where you can use it",
+          "pricing > Feature flags & Experiments",
+          "docs/feature-flags > Introduction"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/experiments > Introduction",
+          "docs/experiments > Where its data comes from",
+          "docs/experiments > Where you can use it",
+          "docs/feature-flags > Introduction",
+          "pricing > Feature flags & Experiments"
+        ],
+        "rank": 1
+      }
+    },
+    {
+      "question": "¿Qué tecnologías usa PostHog por dentro?",
+      "query": "PostHog architecture tech stack",
+      "expected": [
+        "docs/how-posthog-works > Broad overview",
+        "docs/how-posthog-works > Zooming closer",
+        "docs/how-posthog-works > Infrastructure view"
+      ],
+      "question/vector": {
+        "found": [
+          "docs/how-posthog-works > Broad overview",
+          "docs/getting-started/install > Libraries",
+          "docs/getting-started/install > Single",
+          "docs/getting-started/install > Libraries",
+          "pricing > Introduction"
+        ],
+        "rank": 1
+      },
+      "question/hybrid": {
+        "found": [
+          "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+          "docs/privacy/gdpr-compliance > Step 3: Security configuration",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/getting-started/install > API"
+        ],
+        "rank": null
+      },
+      "query/vector": {
+        "found": [
+          "docs/how-posthog-works > Broad overview",
+          "docs/how-posthog-works > Infrastructure view",
+          "docs/getting-started/install > Frameworks and languages",
+          "docs/how-posthog-works > Zooming closer",
+          "docs/getting-started/install > Frameworks and languages"
+        ],
+        "rank": 1
+      },
+      "query/hybrid": {
+        "found": [
+          "docs/how-posthog-works > Broad overview",
+          "docs/how-posthog-works > Infrastructure view",
+          "docs/how-posthog-works > Zooming closer",
+          "docs/privacy/gdpr-compliance > Step 2: Deploy PostHog",
+          "docs/getting-started/install > Frameworks and languages"
+        ],
+        "rank": 1
+      }
+    }
+  ]
+}
