@@ -11,6 +11,7 @@
   {"question": "¿Cómo estimo cuánto me va a costar PostHog?", "query": "estimate monthly cost", "expected": ["docs/billing/common-questions > How do I estimate how much PostHog will cost?"]},
   {"question": "Does PostHog charge per seat?", "query": "pricing per seat", "expected": ["pricing > How pricing works"]},
   {"question": "¿Tenéis SSO y HIPAA?", "query": "SSO HIPAA", "expected": ["pricing > Platform Packages"]},
+  {"question": "¿Tenéis SSO y HIPAA?", "query": "PostHog SSO HIPAA compliance support", "expected": ["pricing > Platform Packages"]},
   {"question": "¿Dónde se guardan los datos si estoy en Europa?", "query": "EU data storage location", "expected": ["docs/privacy/data-storage > Data storage location", "docs/privacy/gdpr-compliance > You should not transfer EU users' personal data outside the EU", "docs/privacy/gdpr-compliance > Step 1: Choose a hosting provider"]},
   {"question": "¿PostHog cumple con el GDPR?", "query": "GDPR compliance", "expected": ["docs/privacy/gdpr-compliance > How to set PostHog up for GDPR compliance", "docs/privacy/gdpr-compliance > What is the impact of GDPR on product analytics?"]},
   {"question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?", "query": "delete user data request", "expected": ["docs/privacy/data-storage > Right to be forgotten", "docs/privacy/data-storage > Manual data deletion", "docs/privacy/gdpr-compliance > Step 6: Complying with 'right to be forgotten' requests"]},

@@ -98,9 +98,15 @@ cada una con la pregunta del lead y la query en inglés del agente). Búsqueda h
 hit_rate@1=0.84, @3=1.00, MRR=0.92 con queries en inglés (solo embeddings: 0.80 / 0.96 / 0.87).
 Con preguntas en español la híbrida empeora: depende de que el agente busque en inglés.
 Líneas base en `evals/baselines/2026-11-1*_retrieval*.json`.
+Fallo encontrado con el depurador: las queries reales de Luna llevan relleno ("PostHog SSO HIPAA
+compliance support") y "posthog" está en 93/112 fichas → Platform Packages cae al 4º puesto y el
+agente dice "no lo sé". Añadida esa query a la evaluación (26 preguntas: query/hybrid @3=0.96).
+En curso (lo escribo yo): filtrar en `keyword_chunks` las palabras presentes en >50% de las fichas.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
-Siguiente: semana 5 (LangGraph). Para el juez (S8): comprobar que las queries de
+Siguiente: semana de consolidación (traza con depurador, ejercicios de predecir/romper,
+reconstruir piezas; el código lo escribo yo y Claude guía), luego semana 5 (LangGraph).
+Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta.
 
