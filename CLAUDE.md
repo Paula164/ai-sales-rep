@@ -101,7 +101,9 @@ Líneas base en `evals/baselines/2026-11-1*_retrieval*.json`.
 Fallo encontrado con el depurador: las queries reales de Luna llevan relleno ("PostHog SSO HIPAA
 compliance support") y "posthog" está en 93/112 fichas → Platform Packages cae al 4º puesto y el
 agente dice "no lo sé". Añadida esa query a la evaluación (26 preguntas: query/hybrid @3=0.96).
-En curso (lo escribo yo): filtrar en `keyword_chunks` las palabras presentes en >50% de las fichas.
+Hecho: filtro de palabras comunes en `keyword_chunks` (`COMMON_WORD_SHARE = 0.5`): mejora quest/hybrid
+@3 de 0,88 a 1,00, sin empeorar query/hybrid. Pendiente: curva de umbrales (30/50/70/100%) y la
+query de Luna sigue 4ª (la búsqueda por significado la pone 13ª).
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
 Siguiente: semana de consolidación (traza con depurador, ejercicios de predecir/romper,

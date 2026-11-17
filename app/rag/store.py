@@ -1,8 +1,8 @@
-import re
 from collections import defaultdict
 
 from openai import OpenAI
-from sqlalchemy import delete, func, select
+from sqlalchemy import cast, delete, func, select, text
+from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.orm import Session
 
 from app.models import DocChunk
@@ -10,6 +10,13 @@ from app.rag.chunking import Chunk
 
 FUSION_K = 60  # standard RRF constant: softens the gap between 1st and 2nd place
 HYBRID_CANDIDATES = 20  # how many chunks each search contributes before fusing
+COMMON_WORD_SHARE = 0.5  # words in more chunks than this share are ignored
+# Rare words of a query as an OR search; NULL if every word is common
+RARE_TERMS_SQL = """SELECT to_tsquery('simple', string_agg(quote_literal(lexeme), ' | '))
+        FROM unnest(to_tsvector('english', :query))
+        WHERE lexeme NOT IN (
+        SELECT word FROM ts_stat($$SELECT to_tsvector('english', text) FROM doc_chunks$$)
+        WHERE ndoc > (SELECT count(*) FROM doc_chunks) * :share)"""
 
 
 def embed_texts(client: OpenAI, model: str, texts: list[str]) -> list[list[float]]:
@@ -57,14 +64,15 @@ def nearest_chunks(session: Session, embedding: list[float], limit: int) -> list
 def keyword_chunks(session: Session, query: str, limit: int) -> list[DocChunk]:
     """The `limit` chunks sharing the most words with `query` (Postgres full-text search).
 
-    Words are joined with OR, so a chunk matches if it has any of them. The word lists
-    are computed on every search: fine for ~100 chunks; with millions we would store
-    them in an indexed tsvector column.
+    Words found in more than COMMON_WORD_SHARE of the chunks (like "posthog") are
+    dropped: they match almost everything. The remaining words are joined with OR,
+    so a chunk matches if it has any of them.
+    If no rare words are found, returns [] and hybrid search relies on vector search.
     """
-    words = re.findall(r"\w+", query)
-    if not words:
+    terms = session.scalar(text(RARE_TERMS_SQL), {"query": query, "share": COMMON_WORD_SHARE})
+    if not terms:
         return []
-    terms = func.websearch_to_tsquery("english", " OR ".join(words))
+    terms = cast(terms, TSQUERY)
     document = func.to_tsvector("english", DocChunk.text)
     return list(
         session.scalars(

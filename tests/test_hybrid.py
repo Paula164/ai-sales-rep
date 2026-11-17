@@ -59,3 +59,12 @@ def test_hybrid_finds_what_meaning_search_ranks_low(db):
     found = hybrid_chunks(db, question_embedding, "SSO HIPAA", limit=2)
 
     assert sections(found)[0] == "Platform Packages"
+
+
+def test_keyword_search_ignores_common_words(db):
+    add_chunk(db, "Pricing", "PostHog has a free tier", axis(0))
+    add_chunk(db, "Session replay", "At PostHog, we watch recordings of user sessions", axis(1))
+    db.commit()
+
+    # PostHog is in both chunks (100% > COMMON_WORD_SHARE), so it's ignored and only 'free' is searched
+    assert sections(keyword_chunks(db, "Is PostHog free?", limit=5)) == ["Pricing"]
