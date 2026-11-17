@@ -119,3 +119,5 @@ aunque no haya datos nuevos y repite `search_docs` con la misma pregunta.
 ## Reglas
 - Nunca leas, imprimas ni subas `.env` ni la clave de OpenAI.
 - No añadas dependencias sin explicar para qué sirven.
+- Commits y PRs sin atribución a Claude (ni `Co-Authored-By` ni "Generated with Claude Code"):
+  el uso de Claude Code como tutor y asistente se explica una sola vez en el README.
