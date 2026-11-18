@@ -78,7 +78,9 @@ def run_scenario(client: OpenAI, model: str, session: Session, scenario: dict) -
         ctx = ToolContext(session, conversation, recorder, settings.embedding_model)
         start = time.perf_counter()
         try:
-            reply = run_agent(recorder, model, history + [{"role": "user", "content": message}], ctx)
+            reply = run_agent(
+                recorder, model, history + [{"role": "user", "content": message}], ctx
+            )
         except Exception as error:  # keep going: a failing model is a result too
             reply = f"ERROR: {type(error).__name__}: {error}"
         history += [{"role": "user", "content": message}, {"role": "assistant", "content": reply}]

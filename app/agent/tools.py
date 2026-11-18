@@ -36,9 +36,7 @@ class ToolContext:
 
 
 def search_docs(ctx: ToolContext, query: str) -> dict:
-    chunks = search_chunks(
-        ctx.session, ctx.client, ctx.embedding_model, query, SEARCH_RESULTS
-    )
+    chunks = search_chunks(ctx.session, ctx.client, ctx.embedding_model, query, SEARCH_RESULTS)
     return {
         "results": [
             {"source": chunk.source, "section": chunk.section, "text": chunk.text}
@@ -104,9 +102,7 @@ def book_meeting(ctx: ToolContext, email: str, slot: str) -> dict:
     if start_time not in _free_slots(ctx):
         return {"error": "Slot not available. Offer the user the available slots."}
 
-    ctx.session.add(
-        Meeting(conversation=ctx.conversation, email=email, start_time=start_time)
-    )
+    ctx.session.add(Meeting(conversation=ctx.conversation, email=email, start_time=start_time))
     return {"status": "booked", "email": email, "slot": slot}
 
 

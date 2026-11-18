@@ -19,7 +19,9 @@ class FakeEmbeddings:
 
 
 def make_chunk(section: str) -> Chunk:
-    return Chunk(source="https://posthog.com/pricing", title="Pricing", section=section, text=section)
+    return Chunk(
+        source="https://posthog.com/pricing", title="Pricing", section=section, text=section
+    )
 
 
 def test_replace_chunks_stores_chunks_with_embeddings(db):

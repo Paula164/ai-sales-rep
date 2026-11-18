@@ -10,7 +10,13 @@ def axis(i: int) -> list[float]:
 
 def add_chunk(db, section: str, text: str, embedding: list[float]) -> None:
     db.add(
-        DocChunk(source="https://posthog.com/pricing", title="Pricing", section=section, text=text, embedding=embedding)
+        DocChunk(
+            source="https://posthog.com/pricing",
+            title="Pricing",
+            section=section,
+            text=text,
+            embedding=embedding,
+        )
     )
 
 
@@ -66,5 +72,6 @@ def test_keyword_search_ignores_common_words(db):
     add_chunk(db, "Session replay", "At PostHog, we watch recordings of user sessions", axis(1))
     db.commit()
 
-    # PostHog is in both chunks (100% > COMMON_WORD_SHARE), so it's ignored and only 'free' is searched
+    # PostHog is in both chunks (100% > COMMON_WORD_SHARE),
+    # so it's ignored and only 'free' is searched
     assert sections(keyword_chunks(db, "Is PostHog free?", limit=5)) == ["Pricing"]

@@ -26,9 +26,7 @@ SYSTEM_PROMPT = (
 MAX_TOOL_ROUNDS = 5
 
 
-def run_agent(
-    client: OpenAI, model: str, messages: list[dict], ctx: ToolContext
-) -> str:
+def run_agent(client: OpenAI, model: str, messages: list[dict], ctx: ToolContext) -> str:
     input_items = list(messages)
 
     for _ in range(MAX_TOOL_ROUNDS):

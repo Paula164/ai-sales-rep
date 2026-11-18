@@ -34,7 +34,9 @@ def test_every_expected_chunk_exists_in_the_docs():
     """Catches typos in evals/retrieval_questions.json before they ruin the metrics."""
     from app.rag.chunking import load_chunks
 
-    existing = {f"{c.source.removeprefix('https://posthog.com/')} > {c.section}" for c in load_chunks()}
+    existing = {
+        f"{c.source.removeprefix('https://posthog.com/')} > {c.section}" for c in load_chunks()
+    }
     questions = json.loads(Path("evals/retrieval_questions.json").read_text(encoding="utf-8"))
     missing = [key for q in questions for key in q["expected"] if key not in existing]
     assert missing == []

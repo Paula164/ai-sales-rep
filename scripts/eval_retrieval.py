@@ -1,4 +1,5 @@
-"""Measure how well search finds the right chunk for each question in evals/retrieval_questions.json.
+"""Measure how well search finds the right chunk for each question in
+evals/retrieval_questions.json.
 
 Run it with: uv run python -m scripts.eval_retrieval
 Only the search is evaluated (no chat model). Two methods, by meaning only (vector) and
@@ -24,7 +25,7 @@ BASE_URL = "https://posthog.com/"
 
 
 def chunk_key(chunk: DocChunk) -> str:
-    """"pricing > Session replay": how questions name their expected chunks."""
+    """ "pricing > Session replay": how questions name their expected chunks."""
     return f"{chunk.source.removeprefix(BASE_URL)} > {chunk.section}"
 
 
@@ -74,14 +75,20 @@ def main() -> None:
     embeddings = {text: [next(vectors) for _ in questions] for text in TEXTS}
 
     rows = []
-    print("  ".join(f"{t[:5]}/{m}" for t, m in COMBOS) + f"   (rank of the expected chunk, - = not in top {TOP_K})")
+    print(
+        "  ".join(f"{t[:5]}/{m}" for t, m in COMBOS)
+        + f"   (rank of the expected chunk, - = not in top {TOP_K})"
+    )
     with Session(get_engine()) as session:
         for i, question in enumerate(questions):
             row = {**question}
             for text, method in COMBOS:
                 chunks = SEARCHES[method](session, question[text], embeddings[text][i])
                 found = [chunk_key(chunk) for chunk in chunks]
-                row[f"{text}/{method}"] = {"found": found, "rank": first_relevant_rank(found, question["expected"])}
+                row[f"{text}/{method}"] = {
+                    "found": found,
+                    "rank": first_relevant_rank(found, question["expected"]),
+                }
             rows.append(row)
             ranks = [row[f"{t}/{m}"]["rank"] or "-" for t, m in COMBOS]
             print("  ".join(f"{r:>12}" for r in ranks) + f"   {question['query']}")
@@ -91,7 +98,9 @@ def main() -> None:
     for name in results["question/vector"]:
         print(f"{name:12}" + "".join(f"{results[combo][name]:14.2f}" for combo in results))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps({"metrics": results, "questions": rows}, ensure_ascii=False, indent=2))
+    OUTPUT.write_text(
+        json.dumps({"metrics": results, "questions": rows}, ensure_ascii=False, indent=2)
+    )
 
 
 if __name__ == "__main__":
