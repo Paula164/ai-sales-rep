@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-19",
+  "experiment": "Can a stricter description of the search_docs `query` parameter make Luna write queries that search better?",
+  "setup": {
+    "embedding_model": "text-embedding-3-small",
+    "agent_model": "gpt-6-luna",
+    "chunks": 112,
+    "questions": 26,
+    "hybrid": "pgvector cosine + Postgres full-text (OR of rare words, COMMON_WORD_SHARE 0.5), 20 candidates each, RRF k=60",
+    "method": "3 rounds per description: scripts.generate_queries then scripts.eval_retrieval. Luna is not deterministic, so the spread across rounds is the noise."
+  },
+  "descriptions": {
+    "current": "A short, self-contained search query in English, e.g. 'session replay pricing'.",
+    "stricter": "A short, self-contained search query in English. Do not include the word 'PostHog' or its variants, or question words. Maximum total word count is 7. Use distinctive words that appear in the documentation and include 1 or 2 synonyms of the key words if necessary. e.g. 'session replay pricing', 'surveys user feedback NPS', 'heatmaps click maps'."
+  },
+  "metrics": {
+    "reference_hand_written": {
+      "query/vector": {"hit_rate@1": 0.77, "hit_rate@3": 0.92, "hit_rate@5": 0.92, "mrr@5": 0.84},
+      "query/hybrid": {"hit_rate@1": 0.81, "hit_rate@3": 0.96, "hit_rate@5": 1.00, "mrr@5": 0.89}
+    },
+    "current": {
+      "luna/vector": [
+        {"hit_rate@1": 0.73, "hit_rate@3": 0.92, "hit_rate@5": 0.92, "mrr@5": 0.81},
+        {"hit_rate@1": 0.77, "hit_rate@3": 0.92, "hit_rate@5": 0.92, "mrr@5": 0.83},
+        {"hit_rate@1": 0.77, "hit_rate@3": 0.92, "hit_rate@5": 0.92, "mrr@5": 0.83}
+      ],
+      "luna/hybrid": [
+        {"hit_rate@1": 0.69, "hit_rate@3": 0.92, "hit_rate@5": 0.96, "mrr@5": 0.81},
+        {"hit_rate@1": 0.73, "hit_rate@3": 0.92, "hit_rate@5": 1.00, "mrr@5": 0.84},
+        {"hit_rate@1": 0.73, "hit_rate@3": 0.96, "hit_rate@5": 0.96, "mrr@5": 0.85}
+      ]
+    },
+    "stricter": {
+      "luna/vector": [
+        {"hit_rate@1": 0.77, "hit_rate@3": 0.85, "hit_rate@5": 0.88, "mrr@5": 0.81},
+        {"hit_rate@1": 0.73, "hit_rate@3": 0.81, "hit_rate@5": 0.88, "mrr@5": 0.79},
+        {"hit_rate@1": 0.73, "hit_rate@3": 0.85, "hit_rate@5": 0.96, "mrr@5": 0.81}
+      ],
+      "luna/hybrid": [
+        {"hit_rate@1": 0.77, "hit_rate@3": 0.92, "hit_rate@5": 0.92, "mrr@5": 0.85},
+        {"hit_rate@1": 0.65, "hit_rate@3": 0.92, "hit_rate@5": 0.92, "mrr@5": 0.78},
+        {"hit_rate@1": 0.73, "hit_rate@3": 0.96, "hit_rate@5": 1.00, "mrr@5": 0.85}
+      ]
+    }
+  },
+  "examples": {
+    "SSO question, current": "PostHog SSO single sign-on HIPAA compliance BAA -> hybrid 1st (another round without 'single sign-on': 5th)",
+    "SSO question, stricter": "SSO HIPAA compliance authentication -> not in top 5 (2 of 3 rounds); with 'enterprise' -> 1st"
+  },
+  "decision": "Stricter description discarded: Luna follows the rules, but meaning search gets worse (luna/vector hit_rate@3 0.92 -> 0.81-0.85) and hybrid does not improve (MRR 0.81-0.85 -> 0.78-0.85). Luna's extra words and synonyms help the embedding; Luna cannot know which words the docs use (it chose 'authentication' instead of 'single sign-on'). Next lever: make word search stricter instead of changing the query.",
+  "notes": "Only round 1 of the current description has its queries saved (evals/luna_queries.json in git); the other rounds' queries were overwritten."
+}

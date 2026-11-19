@@ -32,6 +32,13 @@ de producción).
   en pgvector) + palabras (`keyword_chunks`, texto completo de Postgres), combinadas con RRF (`fuse`)
 - `scripts/ingest_docs.py`: trocea, genera embeddings y llena `doc_chunks`
   (`uv run python -m scripts.ingest_docs`; repetir si cambian las docs o el troceado)
+- `scripts/eval_retrieval.py` + `evals/retrieval_questions.json`: hit_rate y MRR de la búsqueda;
+  columnas = texto (pregunta del lead, query a mano, query de Luna) × método (vector, híbrida)
+- `scripts/generate_queries.py`: pide a Luna la query de `search_docs` de cada pregunta y la
+  guarda en `evals/luna_queries.json` (congelado en git: Luna no es determinista; regenerar
+  solo al cambiar el prompt o la descripción de la herramienta)
+- `.vscode/launch.json`: depurador para la API (`API (debug)`) y la evaluación
+  (`Eval retrieval (debug)`)
 - `scripts/compare_models.py` + `evals/scenarios.json`: mismas conversaciones con varios
   modelos, comprobaciones automáticas; resultados en `evals/results/` (fuera de git) y
   líneas base en `evals/baselines/` (en git)
@@ -40,13 +47,16 @@ de producción).
 - `scripts/download_docs.py`: descarga las 10 páginas de PostHog (lista `PAGES`) a `data/docs/`
 - `data/docs/`: corpus del RAG, en git a propósito (la evaluación necesita un corpus fijo)
 - `evals/leads.json`: 30 leads de prueba (perfil, persona y estado esperado)
-- `.github/workflows/ci.yml`: CI en cada push (tests con Postgres + build de la imagen)
+- `.github/workflows/ci.yml`: CI en cada push (ruff, tests con Postgres + build de la imagen)
 - `tests/`: pruebas con pytest
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
   - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_leads_dataset.py`,
     `test_chunking.py`, `test_store.py`, `test_search.py`, `test_hybrid.py`,
     `test_retrieval_metrics.py`
+
+Antes de cada commit (igual que el CI):
+`uv run ruff check && uv run ruff format --check && uv run pytest -q`.
 
 Tests: `docker compose up -d db` + `uv run pytest -v`. Usan la base de datos `sales_test`
 (tu `DATABASE_URL` con el nombre cambiado, o `TEST_DATABASE_URL` si existe); se niegan a
@@ -102,8 +112,18 @@ Fallo encontrado con el depurador: las queries reales de Luna llevan relleno ("P
 compliance support") y "posthog" está en 93/112 fichas → Platform Packages cae al 4º puesto y el
 agente dice "no lo sé". Añadida esa query a la evaluación (26 preguntas: query/hybrid @3=0.96).
 Hecho: filtro de palabras comunes en `keyword_chunks` (`COMMON_WORD_SHARE = 0.5`): mejora quest/hybrid
-@3 de 0,88 a 1,00, sin empeorar query/hybrid. Pendiente: curva de umbrales (30/50/70/100%) y la
-query de Luna sigue 4ª (la búsqueda por significado la pone 13ª).
+@3 de 0,88 a 1,00, sin empeorar query/hybrid. Curva de umbrales: meseta entre 0,3 y 0,7 → 0,5 es
+robusto; IDF/BM25 aplazado.
+Queries reales de Luna medidas (`generate_queries.py`, 2026-11-19): 19 de 25 llevan "PostHog",
+más sinónimos y relleno. luna/hybrid @1=0,69, MRR=0,81 (query a mano/hybrid: 0,81 / 0,89);
+luna/vector casi no cambia. Causa (breakpoint condicional, pregunta del tech stack): muchas
+palabras unidas con OR meten fichas de ruido en la búsqueda por palabras y, con RRF, ganan a la
+ficha que era 1ª por significado. El caso del SSO no se repite con la query regenerada.
+Probada (A), una descripción más estricta de `query` (sin "PostHog", máx. 7 palabras): descartada,
+porque empeora la búsqueda por significado y no mejora la híbrida (el relleno y los sinónimos de
+Luna ayudan al embedding; `evals/baselines/2026-11-19_retrieval_query_description.json`).
+Siguiente: (B) búsqueda por palabras más exigente (≥2 términos en común); si no, (C) pesos en RRF.
+Idea aparte: varios trozos de la misma sección larga ocupan huecos del top.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
 Siguiente: semana de consolidación (traza con depurador, ejercicios de predecir/romper,
