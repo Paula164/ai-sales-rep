@@ -8,6 +8,13 @@
       "module": "uvicorn",
       "args": ["app.main:app", "--port", "8000"],
       "justMyCode": true
+    },
+    {
+      "name": "Eval retrieval (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "scripts.eval_retrieval",
+      "justMyCode": true
     }
   ]
 }

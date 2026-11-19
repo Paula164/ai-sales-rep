@@ -1,0 +1,106 @@
+{
+  "model": "gpt-6-luna",
+  "generated": "2026-11-19",
+  "queries": [
+    {
+      "question": "¿Puedo probar PostHog gratis?",
+      "query": "PostHog free tier try for free pricing free usage limits"
+    },
+    {
+      "question": "¿Cuánto cuesta session replay?",
+      "query": "Session Replay pricing cost free tier paid plans pricing"
+    },
+    {
+      "question": "How much do feature flags cost?",
+      "query": "feature flags pricing cost PostHog"
+    },
+    {
+      "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
+      "query": "A/B testing experiments pricing billed separately from feature flags pricing"
+    },
+    {
+      "question": "¿Tenéis descuento para startups?",
+      "query": "startup discounts pricing startup program discount for startups"
+    },
+    {
+      "question": "¿Hay descuento si pago un año por adelantado?",
+      "query": "annual upfront payment discount yearly billing pricing discount"
+    },
+    {
+      "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
+      "query": "PostHog set spending limit billing usage alerts budget cap prevent unexpected charges"
+    },
+    {
+      "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
+      "query": "billing limit what happens to events when usage exceeds billing limit event ingestion overage"
+    },
+    {
+      "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
+      "query": "free tier usage limits per project multiple projects staging production PostHog billing"
+    },
+    {
+      "question": "¿Cómo estimo cuánto me va a costar PostHog?",
+      "query": "PostHog pricing estimate costs usage calculator free tier pricing"
+    },
+    {
+      "question": "Does PostHog charge per seat?",
+      "query": "PostHog pricing per seat billing seats user seats"
+    },
+    {
+      "question": "¿Tenéis SSO y HIPAA?",
+      "query": "PostHog SSO single sign-on HIPAA compliance BAA"
+    },
+    {
+      "question": "¿Dónde se guardan los datos si estoy en Europa?",
+      "query": "EU data residency where data stored Europe hosting region PostHog cloud"
+    },
+    {
+      "question": "¿PostHog cumple con el GDPR?",
+      "query": "PostHog GDPR compliance data processing agreement EU data residency privacy"
+    },
+    {
+      "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
+      "query": "delete user data person profile delete personal data PostHog"
+    },
+    {
+      "question": "¿Se puede evitar guardar las direcciones IP?",
+      "query": "avoid storing IP addresses IP anonymization privacy configuration PostHog"
+    },
+    {
+      "question": "¿Cuánto tiempo guardáis los datos?",
+      "query": "PostHog data retention how long are data stored retention period"
+    },
+    {
+      "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
+      "query": "cookie consent requirements PostHog cookies privacy consent"
+    },
+    {
+      "question": "¿Cuál es la forma más rápida de instalar PostHog?",
+      "query": "quickest way to install PostHog setup cloud install SDK"
+    },
+    {
+      "question": "Can I send events from my backend with an HTTP API?",
+      "query": "send events from backend using HTTP API server-side event capture"
+    },
+    {
+      "question": "¿Qué es session replay?",
+      "query": "What is session replay in PostHog?"
+    },
+    {
+      "question": "¿Para qué sirven los feature flags?",
+      "query": "feature flags what are they used for rollout experiments PostHog"
+    },
+    {
+      "question": "¿Qué puedo analizar con product analytics?",
+      "query": "PostHog product analytics what can you analyze product analytics features funnels trends retention user paths cohorts"
+    },
+    {
+      "question": "¿Cómo funcionan los experimentos?",
+      "query": "How do PostHog experiments work? A/B testing setup variants metrics feature flags"
+    },
+    {
+      "question": "¿Qué tecnologías usa PostHog por dentro?",
+      "query": "technologies used internally by PostHog tech stack architecture open source"
+    }
+  ]
+}
