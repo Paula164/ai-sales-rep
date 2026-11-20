@@ -1,106 +1,312 @@
 {
   "model": "gpt-6-luna",
-  "generated": "2026-11-19",
-  "queries": [
-    {
-      "question": "¿Puedo probar PostHog gratis?",
-      "query": "PostHog free tier try for free pricing free usage limits"
-    },
-    {
-      "question": "¿Cuánto cuesta session replay?",
-      "query": "Session Replay pricing cost free tier paid plans pricing"
-    },
-    {
-      "question": "How much do feature flags cost?",
-      "query": "feature flags pricing cost PostHog"
-    },
-    {
-      "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
-      "query": "A/B testing experiments pricing billed separately from feature flags pricing"
-    },
-    {
-      "question": "¿Tenéis descuento para startups?",
-      "query": "startup discounts pricing startup program discount for startups"
-    },
-    {
-      "question": "¿Hay descuento si pago un año por adelantado?",
-      "query": "annual upfront payment discount yearly billing pricing discount"
-    },
-    {
-      "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
-      "query": "PostHog set spending limit billing usage alerts budget cap prevent unexpected charges"
-    },
-    {
-      "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
-      "query": "billing limit what happens to events when usage exceeds billing limit event ingestion overage"
-    },
-    {
-      "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
-      "query": "free tier usage limits per project multiple projects staging production PostHog billing"
-    },
-    {
-      "question": "¿Cómo estimo cuánto me va a costar PostHog?",
-      "query": "PostHog pricing estimate costs usage calculator free tier pricing"
-    },
-    {
-      "question": "Does PostHog charge per seat?",
-      "query": "PostHog pricing per seat billing seats user seats"
-    },
-    {
-      "question": "¿Tenéis SSO y HIPAA?",
-      "query": "PostHog SSO single sign-on HIPAA compliance BAA"
-    },
-    {
-      "question": "¿Dónde se guardan los datos si estoy en Europa?",
-      "query": "EU data residency where data stored Europe hosting region PostHog cloud"
-    },
-    {
-      "question": "¿PostHog cumple con el GDPR?",
-      "query": "PostHog GDPR compliance data processing agreement EU data residency privacy"
-    },
-    {
-      "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
-      "query": "delete user data person profile delete personal data PostHog"
-    },
-    {
-      "question": "¿Se puede evitar guardar las direcciones IP?",
-      "query": "avoid storing IP addresses IP anonymization privacy configuration PostHog"
-    },
-    {
-      "question": "¿Cuánto tiempo guardáis los datos?",
-      "query": "PostHog data retention how long are data stored retention period"
-    },
-    {
-      "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
-      "query": "cookie consent requirements PostHog cookies privacy consent"
-    },
-    {
-      "question": "¿Cuál es la forma más rápida de instalar PostHog?",
-      "query": "quickest way to install PostHog setup cloud install SDK"
-    },
-    {
-      "question": "Can I send events from my backend with an HTTP API?",
-      "query": "send events from backend using HTTP API server-side event capture"
-    },
-    {
-      "question": "¿Qué es session replay?",
-      "query": "What is session replay in PostHog?"
-    },
-    {
-      "question": "¿Para qué sirven los feature flags?",
-      "query": "feature flags what are they used for rollout experiments PostHog"
-    },
-    {
-      "question": "¿Qué puedo analizar con product analytics?",
-      "query": "PostHog product analytics what can you analyze product analytics features funnels trends retention user paths cohorts"
-    },
-    {
-      "question": "¿Cómo funcionan los experimentos?",
-      "query": "How do PostHog experiments work? A/B testing setup variants metrics feature flags"
-    },
-    {
-      "question": "¿Qué tecnologías usa PostHog por dentro?",
-      "query": "technologies used internally by PostHog tech stack architecture open source"
-    }
+  "generated": "2026-11-20",
+  "batches": [
+    [
+      {
+        "question": "¿Puedo probar PostHog gratis?",
+        "query": "PostHog free tier free plan pricing try for free"
+      },
+      {
+        "question": "¿Cuánto cuesta session replay?",
+        "query": "Session Replay pricing cost free tier billing"
+      },
+      {
+        "question": "How much do feature flags cost?",
+        "query": "feature flags pricing cost free tier pricing"
+      },
+      {
+        "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
+        "query": "A/B testing experiments pricing feature flags billed separately PostHog"
+      },
+      {
+        "question": "¿Tenéis descuento para startups?",
+        "query": "startup discounts pricing credits for startups"
+      },
+      {
+        "question": "¿Hay descuento si pago un año por adelantado?",
+        "query": "annual prepayment discount yearly billing pricing discount pay one year upfront"
+      },
+      {
+        "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
+        "query": "PostHog set spending limit budget alerts usage billing prevent unexpected charges"
+      },
+      {
+        "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
+        "query": "What happens to events when reaching billing limit event volume cap overage stop ingesting events"
+      },
+      {
+        "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
+        "query": "free tier limits per project separate projects staging production billing"
+      },
+      {
+        "question": "¿Cómo estimo cuánto me va a costar PostHog?",
+        "query": "PostHog pricing estimate cost usage billing free tier pricing calculator product pricing"
+      },
+      {
+        "question": "Does PostHog charge per seat?",
+        "query": "PostHog pricing per seat user seats billing"
+      },
+      {
+        "question": "¿Tenéis SSO y HIPAA?",
+        "query": "PostHog SSO HIPAA compliance BAA"
+      },
+      {
+        "question": "¿Dónde se guardan los datos si estoy en Europa?",
+        "query": "EU data residency where are PostHog data stored Europe cloud region"
+      },
+      {
+        "question": "¿PostHog cumple con el GDPR?",
+        "query": "GDPR compliance PostHog GDPR data processing agreement privacy"
+      },
+      {
+        "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
+        "query": "delete user data person profile GDPR deletion PostHog"
+      },
+      {
+        "question": "¿Se puede evitar guardar las direcciones IP?",
+        "query": "avoid storing IP addresses IP anonymization privacy settings"
+      },
+      {
+        "question": "¿Cuánto tiempo guardáis los datos?",
+        "query": "PostHog data retention how long are data stored retention periods"
+      },
+      {
+        "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
+        "query": "cookie consent requirements PostHog cookies privacy consent banner tracking cookies"
+      },
+      {
+        "question": "¿Cuál es la forma más rápida de instalar PostHog?",
+        "query": "quickest way to install PostHog getting started install SDK"
+      },
+      {
+        "question": "Can I send events from my backend with an HTTP API?",
+        "query": "send events from backend HTTP API server-side event capture"
+      },
+      {
+        "question": "¿Qué es session replay?",
+        "query": "What is Session Replay in PostHog? definition and features"
+      },
+      {
+        "question": "¿Para qué sirven los feature flags?",
+        "query": "feature flags what are they used for gradual rollouts experiments targeting users"
+      },
+      {
+        "question": "¿Qué puedo analizar con product analytics?",
+        "query": "What can I analyze with PostHog product analytics? features insights funnels retention trends users events"
+      },
+      {
+        "question": "¿Cómo funcionan los experimentos?",
+        "query": "How do PostHog experiments work? setup variants targeting metrics statistical significance"
+      },
+      {
+        "question": "¿Qué tecnologías usa PostHog por dentro?",
+        "query": "PostHog technology stack technologies used internally architecture open source stack"
+      }
+    ],
+    [
+      {
+        "question": "¿Puedo probar PostHog gratis?",
+        "query": "PostHog free tier free plan pricing how to try for free"
+      },
+      {
+        "question": "¿Cuánto cuesta session replay?",
+        "query": "Session Replay pricing cost free tier billing"
+      },
+      {
+        "question": "How much do feature flags cost?",
+        "query": "feature flags pricing cost free tier paid plans"
+      },
+      {
+        "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
+        "query": "A/B testing experiments pricing charged separately from feature flags pricing"
+      },
+      {
+        "question": "¿Tenéis descuento para startups?",
+        "query": "startup discount pricing PostHog discounts for startups"
+      },
+      {
+        "question": "¿Hay descuento si pago un año por adelantado?",
+        "query": "annual upfront payment discount yearly billing discount PostHog pricing"
+      },
+      {
+        "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
+        "query": "spending limit usage billing budget alerts prevent unexpected charges"
+      },
+      {
+        "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
+        "query": "billing usage limit events what happens when usage billing limit reached event ingestion overage stop events"
+      },
+      {
+        "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
+        "query": "PostHog free tier per project usage limits organizations multiple projects staging production free tier"
+      },
+      {
+        "question": "¿Cómo estimo cuánto me va a costar PostHog?",
+        "query": "estimating PostHog costs pricing usage free tier billing calculator products"
+      },
+      {
+        "question": "Does PostHog charge per seat?",
+        "query": "PostHog pricing per seat billing seats users"
+      },
+      {
+        "question": "¿Tenéis SSO y HIPAA?",
+        "query": "PostHog SSO HIPAA compliance BAA"
+      },
+      {
+        "question": "¿Dónde se guardan los datos si estoy en Europa?",
+        "query": "European data residency where are PostHog data stored EU cloud region data location"
+      },
+      {
+        "question": "¿PostHog cumple con el GDPR?",
+        "query": "PostHog GDPR compliance data processing agreement EU hosting privacy GDPR"
+      },
+      {
+        "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
+        "query": "delete user data person data deletion GDPR PostHog person delete API"
+      },
+      {
+        "question": "¿Se puede evitar guardar las direcciones IP?",
+        "query": "avoid storing IP addresses disable IP address capture privacy PostHog"
+      },
+      {
+        "question": "¿Cuánto tiempo guardáis los datos?",
+        "query": "PostHog data retention how long are data stored retention periods"
+      },
+      {
+        "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
+        "query": "cookie consent requirements PostHog cookies privacy consent banner tracking cookies"
+      },
+      {
+        "question": "¿Cuál es la forma más rápida de instalar PostHog?",
+        "query": "quickest way install PostHog getting started installation SDK"
+      },
+      {
+        "question": "Can I send events from my backend with an HTTP API?",
+        "query": "send events from backend HTTP API server-side event capture"
+      },
+      {
+        "question": "¿Qué es session replay?",
+        "query": "What is Session Replay in PostHog? definition and how it works"
+      },
+      {
+        "question": "¿Para qué sirven los feature flags?",
+        "query": "feature flags what are they used for"
+      },
+      {
+        "question": "¿Qué puedo analizar con product analytics?",
+        "query": "PostHog product analytics what can you analyze features insights funnels trends retention user paths cohorts"
+      },
+      {
+        "question": "¿Cómo funcionan los experimentos?",
+        "query": "How do PostHog experiments work? experiment setup variants feature flags metrics statistical analysis"
+      },
+      {
+        "question": "¿Qué tecnologías usa PostHog por dentro?",
+        "query": "What technologies does PostHog use internally architecture tech stack ClickHouse Kafka PostgreSQL"
+      }
+    ],
+    [
+      {
+        "question": "¿Puedo probar PostHog gratis?",
+        "query": "PostHog free tier free to try pricing"
+      },
+      {
+        "question": "¿Cuánto cuesta session replay?",
+        "query": "Session Replay pricing cost PostHog pricing"
+      },
+      {
+        "question": "How much do feature flags cost?",
+        "query": "PostHog feature flags pricing cost free tier pricing"
+      },
+      {
+        "question": "¿Los experimentos A/B se pagan aparte de los feature flags?",
+        "query": "A/B testing experiments pricing feature flags charged separately pricing"
+      },
+      {
+        "question": "¿Tenéis descuento para startups?",
+        "query": "startup discount pricing discounts for startups"
+      },
+      {
+        "question": "¿Hay descuento si pago un año por adelantado?",
+        "query": "PostHog annual prepaid yearly payment discount annual billing discount"
+      },
+      {
+        "question": "¿Puedo poner un límite de gasto para no llevarme sorpresas?",
+        "query": "PostHog set spending limit usage billing alerts budget cap prevent unexpected charges"
+      },
+      {
+        "question": "¿Qué pasa con mis eventos si llego al límite de facturación?",
+        "query": "billing usage limit what happens to events when reach billing limit event ingestion overage"
+      },
+      {
+        "question": "Tenemos staging y producción, ¿cada proyecto tiene su propia capa gratuita?",
+        "query": "PostHog free tier projects separate billing usage limits organization multiple projects"
+      },
+      {
+        "question": "¿Cómo estimo cuánto me va a costar PostHog?",
+        "query": "PostHog pricing estimate costs usage free tier pricing calculator billing usage limits"
+      },
+      {
+        "question": "Does PostHog charge per seat?",
+        "query": "PostHog pricing per seat user seat charges pricing model"
+      },
+      {
+        "question": "¿Tenéis SSO y HIPAA?",
+        "query": "SSO single sign-on HIPAA compliance PostHog"
+      },
+      {
+        "question": "¿Dónde se guardan los datos si estoy en Europa?",
+        "query": "EU data residency where are PostHog customer data stored Europe cloud hosting region"
+      },
+      {
+        "question": "¿PostHog cumple con el GDPR?",
+        "query": "PostHog GDPR compliance data processing agreement GDPR privacy"
+      },
+      {
+        "question": "Un usuario me pide que borre sus datos, ¿cómo lo hago?",
+        "query": "delete user data person delete data GDPR PostHog"
+      },
+      {
+        "question": "¿Se puede evitar guardar las direcciones IP?",
+        "query": "avoid storing IP addresses privacy IP address capture storage anonymization"
+      },
+      {
+        "question": "¿Cuánto tiempo guardáis los datos?",
+        "query": "data retention how long PostHog stores data retention periods"
+      },
+      {
+        "question": "¿Necesito pedir consentimiento de cookies a mis usuarios?",
+        "query": "cookie consent requirements PostHog cookies privacy consent EU GDPR"
+      },
+      {
+        "question": "¿Cuál es la forma más rápida de instalar PostHog?",
+        "query": "fastest way to install PostHog quickstart install SDK cloud setup"
+      },
+      {
+        "question": "Can I send events from my backend with an HTTP API?",
+        "query": "send events from backend using HTTP API capture events server-side PostHog"
+      },
+      {
+        "question": "¿Qué es session replay?",
+        "query": "What is session replay? overview how it works PostHog session replay"
+      },
+      {
+        "question": "¿Para qué sirven los feature flags?",
+        "query": "feature flags purpose gradual rollouts experiments PostHog"
+      },
+      {
+        "question": "¿Qué puedo analizar con product analytics?",
+        "query": "PostHog product analytics what can you analyze insights funnels trends retention user paths cohorts"
+      },
+      {
+        "question": "¿Cómo funcionan los experimentos?",
+        "query": "How do PostHog experiments work? A/B tests setup variants exposure events metrics statistical significance"
+      },
+      {
+        "question": "¿Qué tecnologías usa PostHog por dentro?",
+        "query": "PostHog internal technology stack technologies used internally architecture backend frontend infrastructure"
+      }
+    ]
   ]
 }
