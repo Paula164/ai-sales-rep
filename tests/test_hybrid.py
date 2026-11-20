@@ -1,4 +1,5 @@
 from app.models import EMBEDDING_DIMENSIONS, DocChunk
+from app.rag import store
 from app.rag.store import fuse, hybrid_chunks, keyword_chunks
 
 
@@ -43,7 +44,9 @@ def test_fuse_respects_limit():
 # keyword_chunks and hybrid_chunks: real Postgres full-text search
 
 
-def test_keyword_search_finds_exact_terms_in_any_language(db):
+def test_keyword_search_finds_exact_terms_in_any_language(db, monkeypatch):
+    # 2 chunks: every word is in at least 50% of them, so use a threshold above that
+    monkeypatch.setattr(store, "COMMON_WORD_SHARE", 0.6)
     add_chunk(db, "Platform Packages", "Boost: HIPAA BAA, SSO enforcement", axis(0))
     add_chunk(db, "Session replay", "Watch recordings of user sessions", axis(1))
     db.commit()
@@ -56,7 +59,9 @@ def test_keyword_search_ignores_punctuation_only_queries(db):
     assert keyword_chunks(db, "¿?", limit=5) == []
 
 
-def test_hybrid_finds_what_meaning_search_ranks_low(db):
+def test_hybrid_finds_what_meaning_search_ranks_low(db, monkeypatch):
+    # 2 chunks: every word is in at least 50% of them, so use a threshold above that
+    monkeypatch.setattr(store, "COMMON_WORD_SHARE", 0.6)
     add_chunk(db, "Security", "Data must be handled securely", axis(0))
     add_chunk(db, "Platform Packages", "Boost: HIPAA BAA, SSO enforcement", axis(1))
     db.commit()
@@ -67,7 +72,9 @@ def test_hybrid_finds_what_meaning_search_ranks_low(db):
     assert sections(found)[0] == "Platform Packages"
 
 
-def test_keyword_search_ignores_common_words(db):
+def test_keyword_search_ignores_common_words(db, monkeypatch):
+    # 2 chunks: every word is in at least 50% of them, so use a threshold above that
+    monkeypatch.setattr(store, "COMMON_WORD_SHARE", 0.6)
     add_chunk(db, "Pricing", "PostHog has a free tier", axis(0))
     add_chunk(db, "Session replay", "At PostHog, we watch recordings of user sessions", axis(1))
     db.commit()

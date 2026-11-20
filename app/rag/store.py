@@ -10,7 +10,7 @@ from app.rag.chunking import Chunk
 
 FUSION_K = 60  # standard RRF constant: softens the gap between 1st and 2nd place
 HYBRID_CANDIDATES = 20  # how many chunks each search contributes before fusing
-COMMON_WORD_SHARE = 0.5  # words in more chunks than this share are ignored
+COMMON_WORD_SHARE = 0.3  # words in more chunks than this share are ignored
 # Rare words of a query as an OR search; NULL if every word is common
 RARE_TERMS_SQL = """SELECT to_tsquery('simple', string_agg(quote_literal(lexeme), ' | '))
         FROM unnest(to_tsvector('english', :query))

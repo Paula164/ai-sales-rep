@@ -1,4 +1,5 @@
 from app.models import EMBEDDING_DIMENSIONS, DocChunk
+from app.rag import store
 from tests.fakes import tool_call
 
 
@@ -52,7 +53,9 @@ def test_search_embeds_the_model_query_not_the_user_message(client, fake_openai,
     assert fake_openai.embeddings.inputs == ["session replay pricing"]
 
 
-def test_search_docs_also_matches_exact_words(client, fake_openai, db):
+def test_search_docs_also_matches_exact_words(client, fake_openai, db, monkeypatch):
+    # 2 chunks: every word is in at least 50% of them, so use a threshold above that
+    monkeypatch.setattr(store, "COMMON_WORD_SHARE", 0.6)
     add_chunk(db, "security", axis(0))
     db.add(
         DocChunk(

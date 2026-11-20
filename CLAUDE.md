@@ -122,7 +122,14 @@ ficha que era 1ª por significado. El caso del SSO no se repite con la query reg
 Probada (A), una descripción más estricta de `query` (sin "PostHog", máx. 7 palabras): descartada,
 porque empeora la búsqueda por significado y no mejora la híbrida (el relleno y los sinónimos de
 Luna ayudan al embedding; `evals/baselines/2026-11-19_retrieval_query_description.json`).
-Siguiente: (B) búsqueda por palabras más exigente (≥2 términos en común); si no, (C) pesos en RRF.
+(B) exigir ≥2 palabras en común: descartada sin programarla (el ruido comparte `use` + otra palabra).
+El culpable es `use` (35% de las fichas, pasaba el filtro del 50%). `COMMON_WORD_SHARE` bajado a 0,3:
+gana en las 3 tandas de Luna en comparación pareada (luna/hybrid MRR +0,03 a +0,06) y no empeora
+las queries a mano (`evals/baselines/2026-11-20_retrieval_common_word_share.json`).
+Abierto: con las queries de Luna la híbrida sigue sin superar a la de significado sola (tanda 3:
+MRR 0,79 frente a 0,87). Siguiente: (C) pesos en RRF o solo significado, medido en varias tandas
+congeladas. Fallos que no arregla la búsqueda por palabras: a Luna le falta el sinónimo clave
+(SSO sin "single sign-on") o añade palabras de otro tema (estimar coste + "sessions replay").
 Idea aparte: varios trozos de la misma sección larga ocupan huecos del top.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
@@ -130,7 +137,10 @@ Siguiente: semana de consolidación (traza con depurador, ejercicios de predecir
 reconstruir piezas; el código lo escribo yo y Claude guía), luego semana 5 (LangGraph).
 Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
-aunque no haya datos nuevos y repite `search_docs` con la misma pregunta.
+aunque no haya datos nuevos y repite `search_docs` con la misma pregunta. Las queries de Luna
+varían mucho entre tandas (con el mismo prompt, luna/hybrid MRR entre 0,68 y 0,85): medir la
+recuperación con las queries reales de cada conversación y con varias tandas, nunca con una sola;
+para comparar dos cambios, usar comparación pareada (mismas queries, los dos cambios).
 
 ## Cómo trabajar conmigo
 - Soy AI engineer (ML clásico y datos) pero nueva en FastAPI, RAG, Docker, cloud y agentes.

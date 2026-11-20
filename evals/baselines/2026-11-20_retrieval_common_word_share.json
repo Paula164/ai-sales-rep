@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-20",
+  "experiment": "Which COMMON_WORD_SHARE works best with Luna's real queries? (the 2026-11-17 sweep used only hand-written queries and showed a plateau 0.3-0.7)",
+  "setup": {
+    "embedding_model": "text-embedding-3-small",
+    "agent_model": "gpt-6-luna",
+    "chunks": 112,
+    "questions": 26,
+    "hybrid": "pgvector cosine + Postgres full-text (OR of rare words), 20 candidates each, RRF k=60",
+    "method": "Sweep on the frozen batch (evals/luna_queries.json), then a paired comparison 0.5 vs 0.3 on 3 Luna batches: same queries, both thresholds, so Luna's run-to-run noise affects both equally."
+  },
+  "diagnosis": "Long Luna queries bring generic words into the OR search. 'use' is in 39/112 chunks (35%), below the 0.5 threshold, and was the shared word of almost every noisy chunk (tech stack question: Introduction, Sources, Data must be handled securely all matched 'use' + one more word; the right chunk 'Broad overview' only matched 'architectur').",
+  "sweep_batch_1": {
+    "columns": "hit_rate@3 / mrr@5",
+    "0.5": {"quest/hybrid": [1.00, 0.90], "query/hybrid": [0.96, 0.89], "luna/hybrid": [0.92, 0.81]},
+    "0.3": {"quest/hybrid": [1.00, 0.90], "query/hybrid": [0.96, 0.91], "luna/hybrid": [0.96, 0.85]},
+    "0.2": {"quest/hybrid": [0.96, 0.87], "query/hybrid": [0.92, 0.86], "luna/hybrid": [0.96, 0.84]},
+    "0.1": {"quest/hybrid": [0.96, 0.89], "query/hybrid": [1.00, 0.90], "luna/hybrid": [0.92, 0.85]}
+  },
+  "paired_luna_hybrid": {
+    "columns": "hit_rate@3 / mrr@5",
+    "batch_1": {"0.5": [0.92, 0.81], "0.3": [0.96, 0.85], "luna/vector": [0.92, 0.81]},
+    "batch_2": {"0.5": [0.73, 0.68], "0.3": [0.81, 0.74], "luna/vector": [0.81, 0.79]},
+    "batch_3": {"0.5": [0.88, 0.76], "0.3": [0.92, 0.79], "luna/vector": [0.92, 0.87]}
+  },
+  "failure_types_batch_2": {
+    "question words ('use')": "tech stack, feature flags used for: fixed by 0.3",
+    "missing key synonym": "SSO without 'single sign-on' ('PostHog SSO HIPAA compliance support', same as the debugger query): 4th, not fixable by the threshold",
+    "off-topic words": "estimate cost query adds 'events sessions replay', meaning search drifts to session replay pricing; 0.3 makes it slightly worse"
+  },
+  "decision": "COMMON_WORD_SHARE = 0.3: wins in all 3 paired batches (+0.03 to +0.06 MRR on luna/hybrid), no loss on hand-written queries (query/hybrid MRR 0.89 -> 0.91, quest/hybrid unchanged). 0.2 starts hurting hand-written queries.",
+  "open": "With Luna's queries, hybrid is still not better than vector only (batch 2: 0.74 vs 0.79 MRR, batch 3: 0.79 vs 0.87). Hybrid only clearly helps with clean hand-written queries. Next: RRF weights (lever C) or vector only, compared on several frozen Luna batches. Only batch 1 queries are in git; batch 2 was overwritten."
+}
