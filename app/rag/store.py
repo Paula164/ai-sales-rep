@@ -9,6 +9,7 @@ from app.models import DocChunk
 from app.rag.chunking import Chunk
 
 FUSION_K = 60  # standard RRF constant: softens the gap between 1st and 2nd place
+WORDS_WEIGHT = 1.0  # weight of the word search ranking in hybrid search (1.0 = equal to meaning)
 HYBRID_CANDIDATES = 20  # how many chunks each search contributes before fusing
 COMMON_WORD_SHARE = 0.3  # words in more chunks than this share are ignored
 # Rare words of a query as an OR search; NULL if every word is common
@@ -84,16 +85,17 @@ def keyword_chunks(session: Session, query: str, limit: int) -> list[DocChunk]:
     )
 
 
-def fuse[T](rankings: list[list[T]], limit: int) -> list[T]:
+def fuse[T](rankings: list[list[T]], limit: int, weights: list[float]) -> list[T]:
     """Reciprocal Rank Fusion: merge several rankings using only positions.
 
-    Each item scores 1 / (FUSION_K + position) in every ranking it appears in;
-    items near the top of several rankings win.
+    Each item scores weight / (FUSION_K + position) in every ranking it appears in;
+    items near the top of several rankings win. `weights` has one weight per ranking:
+    1.0 counts normally, 0.5 counts half, 0.0 ignores that ranking.
     """
     scores: dict[T, float] = defaultdict(float)
-    for ranking in rankings:
+    for ranking, weight in zip(rankings, weights, strict=True):
         for position, item in enumerate(ranking, start=1):
-            scores[item] += 1 / (FUSION_K + position)
+            scores[item] += weight / (FUSION_K + position)
     return sorted(scores, key=scores.get, reverse=True)[:limit]
 
 
@@ -103,4 +105,4 @@ def hybrid_chunks(
     """Meaning search + word search, fused with RRF."""
     by_meaning = nearest_chunks(session, embedding, HYBRID_CANDIDATES)
     by_words = keyword_chunks(session, query, HYBRID_CANDIDATES)
-    return fuse([by_meaning, by_words], limit)
+    return fuse([by_meaning, by_words], limit, weights=[1.0, WORDS_WEIGHT])

@@ -30,15 +30,20 @@ def sections(chunks: list[DocChunk]) -> list[str]:
 
 def test_fuse_rewards_items_high_in_both_rankings():
     # "b" is 2nd in both lists; "a" and "c" are 1st in only one: two 2nd places beat one 1st
-    assert fuse([["a", "b"], ["c", "b"]], limit=3)[0] == "b"
+    assert fuse([["a", "b"], ["c", "b"]], limit=3, weights=[1.0, 1.0])[0] == "b"
 
 
 def test_fuse_keeps_items_from_a_single_ranking():
-    assert set(fuse([["a"], ["z"]], limit=5)) == {"a", "z"}
+    assert set(fuse([["a"], ["z"]], limit=5, weights=[1.0, 1.0])) == {"a", "z"}
 
 
 def test_fuse_respects_limit():
-    assert len(fuse([["a", "b", "c"], ["d", "e"]], limit=2)) == 2
+    assert len(fuse([["a", "b", "c"], ["d", "e"]], limit=2, weights=[1.0, 1.0])) == 2
+
+
+def test_fuse_ignores_a_ranking_with_zero_weight():
+    # b is in both lists and would win; with weight 0 the second list doesn't count, so a wins
+    assert fuse([["a", "b"], ["b"]], limit=2, weights=[1.0, 0.0]) == ["a", "b"]
 
 
 # keyword_chunks and hybrid_chunks: real Postgres full-text search
