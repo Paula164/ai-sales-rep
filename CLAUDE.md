@@ -126,9 +126,12 @@ Luna ayudan al embedding; `evals/baselines/2026-11-19_retrieval_query_descriptio
 El culpable es `use` (35% de las fichas, pasaba el filtro del 50%). `COMMON_WORD_SHARE` bajado a 0,3:
 gana en las 3 tandas de Luna en comparación pareada (luna/hybrid MRR +0,03 a +0,06) y no empeora
 las queries a mano (`evals/baselines/2026-11-20_retrieval_common_word_share.json`).
-Abierto: con las queries de Luna la híbrida sigue sin superar a la de significado sola (tanda 3:
-MRR 0,79 frente a 0,87). Siguiente: (C) pesos en RRF o solo significado, medido en varias tandas
-congeladas. Fallos que no arregla la búsqueda por palabras: a Luna le falta el sinónimo clave
+Con las queries de Luna la híbrida no superaba a la de significado sola (tanda 3: MRR 0,79 frente
+a 0,87). Hecho (C): RRF con pesos (`WORDS_WEIGHT`), barrido 0/0,25/0,5/0,75/1 en 3 tandas
+congeladas (0 = comprobación de cordura, sale igual que vector). Elegido `WORDS_WEIGHT = 0.25`:
+empata con vector en luna2/luna3, −0,03 en luna1 (1-2 preguntas; una pregunta del 1º al 2º = 0,02 de
+MRR) y +0,06 a +0,10 con textos limpios (quest/hybrid 0,94, query/hybrid 0,90)
+(`evals/baselines/2026-11-22_retrieval_words_weight.json`). Fallos que no arregla la búsqueda por palabras: a Luna le falta el sinónimo clave
 (SSO sin "single sign-on") o añade palabras de otro tema (estimar coste + "sessions replay").
 Idea aparte: varios trozos de la misma sección larga ocupan huecos del top.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en

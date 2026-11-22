@@ -9,7 +9,9 @@ from app.models import DocChunk
 from app.rag.chunking import Chunk
 
 FUSION_K = 60  # standard RRF constant: softens the gap between 1st and 2nd place
-WORDS_WEIGHT = 1.0  # weight of the word search ranking in hybrid search (1.0 = equal to meaning)
+WORDS_WEIGHT = (
+    0.25  # word search counts a quarter of meaning search in hybrid (see baseline 2026-11-22)
+)
 HYBRID_CANDIDATES = 20  # how many chunks each search contributes before fusing
 COMMON_WORD_SHARE = 0.3  # words in more chunks than this share are ignored
 # Rare words of a query as an OR search; NULL if every word is common
@@ -48,9 +50,9 @@ def search_chunks(
 ) -> list[DocChunk]:
     """The `limit` best chunks for `query`: hybrid search (meaning + words, fused with RRF).
 
-    Hybrid beats meaning-only search for the agent's short English queries (exact terms
-    like "SSO HIPAA"), but is worse for queries in another language than the docs:
-    see evals/baselines/2026-11-12_retrieval_hybrid.json.
+    Word search only weighs WORDS_WEIGHT: it helps with clean queries with exact terms
+    (like "SSO HIPAA"), but adds noise to the agent's long real queries:
+    see evals/baselines/2026-11-22_retrieval_words_weight.json.
     """
     [query_embedding] = embed_texts(client, model, [query])
     return hybrid_chunks(session, query_embedding, query, limit)

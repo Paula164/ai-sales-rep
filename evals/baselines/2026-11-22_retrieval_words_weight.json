@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-22",
+  "experiment": "Lever C: how much should word search weigh in RRF? (WORDS_WEIGHT, the meaning ranking keeps weight 1.0)",
+  "setup": {
+    "embedding_model": "text-embedding-3-small",
+    "agent_model": "gpt-6-luna",
+    "chunks": 112,
+    "questions": 26,
+    "hybrid": "pgvector cosine + Postgres full-text (OR of rare words, COMMON_WORD_SHARE 0.3), 20 candidates each, weighted RRF k=60: weight / (60 + position)",
+    "method": "Paired sweep: same frozen texts for every weight (lead's question, hand-written query, 3 Luna batches from evals/luna_queries.json generated 2026-11-20). Weight 0.0 is the sanity check: every hybrid column must equal its vector column (it did)."
+  },
+  "mrr@5_hybrid": {
+    "vector_only": {"quest": 0.84, "query": 0.84, "luna1": 0.90, "luna2": 0.84, "luna3": 0.88},
+    "0.0": {"quest": 0.84, "query": 0.84, "luna1": 0.90, "luna2": 0.84, "luna3": 0.88},
+    "0.25": {"quest": 0.94, "query": 0.90, "luna1": 0.87, "luna2": 0.84, "luna3": 0.88},
+    "0.5": {"quest": 0.90, "query": 0.92, "luna1": 0.88, "luna2": 0.81, "luna3": 0.84},
+    "0.75": {"quest": 0.90, "query": 0.88, "luna1": 0.86, "luna2": 0.79, "luna3": 0.81},
+    "1.0": {"quest": 0.90, "query": 0.91, "luna1": 0.85, "luna2": 0.81, "luna3": 0.82}
+  },
+  "reading": "With Luna's queries, more word weight is worse (noisy long OR queries). With clean texts (question, hand-written query), words help and 0.25 already gets most of the gain. One question moving from rank 1 to 2 changes MRR by 0.5/26 = 0.02, so most gaps here are 1-2 questions.",
+  "decision": "WORDS_WEIGHT = 0.25: ties vector only on luna2 and luna3, -0.03 on luna1 (1-2 questions), and +0.06 to +0.10 on the clean columns. Kept over 0.0 (vector only) as a safety net for exact terms (product names, error codes), which this eval barely covers.",
+  "open": "Failures no weight fixes: missing key synonym (SSO without 'single sign-on'), off-topic words in Luna's query, several chunks of the same long section taking top slots. Ideas: SEARCH_RESULTS 3 -> 5, a reranker, or one result per section."
+}
