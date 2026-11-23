@@ -84,7 +84,8 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
      30 leads. Aprende: estado, nodos y aristas.
    - S6 · Memoria: conversación y lead en Postgres; checkpoints de LangGraph para retomar;
      decidir qué se recuerda y qué se olvida (en el README). Entregable: retoma una
-     conversación de ayer.
+     conversación de ayer. Pendiente de decidir: un lead ya cualificado que abre una conversación
+     nueva, ¿va a `greeting` o a `proposal`? (hoy `choose_stage` mira primero el historial vacío).
    - S7 · MCP y aprobación humana: servidor MCP en Python con el calendario simulado; el agente
      lo consume; aprobación humana antes de confirmar. Entregable: cita solo si alguien la aprueba.
    - S8 · Evaluación v1: 30 casos con respuesta esperada; métricas de fundamentación,
@@ -92,6 +93,8 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
      sintéticas como regresión con informe antes/después de cambiar un prompt. Entregable: tabla
      con la nota del sistema y qué falla.
 4. Evaluación completa y despliegue en la nube
+   - Antes de terminar el proyecto: repasar qué es LangChain frente a LangGraph con un ejemplo
+     concreto (la analogía de piezas frente a vías no quedó clara en la S5).
    - Métricas del juez: **tool calling accuracy** (herramienta y argumentos correctos),
      **qualification accuracy** (datos extraídos), **RAG faithfulness** (responde solo con lo
      que dicen las fichas devueltas, sin inventar funcionalidades), **booking compliance**
@@ -136,8 +139,10 @@ MRR) y +0,06 a +0,10 con textos limpios (quest/hybrid 0,94, query/hybrid 0,90)
 Idea aparte: varios trozos de la misma sección larga ocupan huecos del top.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
-Siguiente: semana de consolidación (traza con depurador, ejercicios de predecir/romper,
-reconstruir piezas; el código lo escribo yo y Claude guía), luego semana 5 (LangGraph).
+Siguiente: semana 5 (LangGraph); el código lo escribo yo y Claude guía. La semana de consolidación
+se integra en ella: la traza con depurador ya se hizo durante el trabajo de recuperación; el
+dibujo del recorrido de una petición y las dos explicaciones (sesión/commit, el modelo no
+recuerda) son el paso 0 de la S5.
 Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta. Las queries de Luna
