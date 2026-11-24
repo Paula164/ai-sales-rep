@@ -1,6 +1,7 @@
 import pytest
 
-from app.agent.stages import choose_stage
+from app.agent.stages import STAGE_PROMPTS, STAGE_TOOLS, choose_stage
+from app.agent.tools import TOOL_FUNCTIONS
 
 
 def test_first_message_goes_to_greeting():
@@ -38,3 +39,16 @@ def test_unknown_status_raises():
     status = "unknown"
     with pytest.raises(ValueError):
         choose_stage(history, status)
+
+
+def test_every_stage_tool_exists():
+    stages = ["greeting", "qualification", "proposal", "free_tier"]
+    for stage in stages:
+        assert STAGE_TOOLS[stage] <= set(TOOL_FUNCTIONS), f"stage {stage} has an unknown tool"
+
+
+def test_stages_present_in_stage_tools_and_stage_prompts():
+    stages = {"greeting", "qualification", "proposal", "free_tier"}
+
+    assert stages == set(STAGE_TOOLS), "STAGE_TOOLS doesn't match the stages"
+    assert stages == set(STAGE_PROMPTS), "STAGE_PROMPTS doesn't match the stages"
