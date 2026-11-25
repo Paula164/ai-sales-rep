@@ -22,7 +22,11 @@ de producción).
 - `app/config.py`: ajustes desde `.env` (`OPENAI_API_KEY`, `DATABASE_URL`, modelos)
 - `app/db.py`: engine y sesión de SQLAlchemy
 - `app/models.py`: tablas (`conversations`, `messages`, `meetings`, `leads`, `doc_chunks`)
-- `app/agent/agent.py`: bucle del agente (Responses API + tool calling) y system prompt
+- `app/agent/agent.py`: bucle del agente (Responses API + tool calling); recibe la etapa y solo
+  ejecuta las herramientas de esa etapa (las demás devuelven un error al modelo).
+  `SYSTEM_PROMPT` ya no lo usa el agente: solo `scripts/generate_queries.py` (queries congeladas)
+- `app/agent/stages.py`: versión a mano del flujo por etapas: `choose_stage` (etapa según
+  historial y `status` del lead), `COMMON_PROMPT`, `STAGE_PROMPTS`, `STAGE_TOOLS`
 - `app/agent/tools.py`: herramientas (`search_docs`, `get_available_slots`, `book_meeting`,
   `qualify_lead`), reglas de cualificación, calendario falso y `SEARCH_RESULTS`
   (constantes al inicio del archivo)
@@ -51,7 +55,7 @@ de producción).
 - `tests/`: pruebas con pytest
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
-  - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_leads_dataset.py`,
+  - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_stages.py`, `test_leads_dataset.py`,
     `test_chunking.py`, `test_store.py`, `test_search.py`, `test_hybrid.py`,
     `test_retrieval_metrics.py`
 
@@ -93,6 +97,16 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
      sintéticas como regresión con informe antes/después de cambiar un prompt. Entregable: tabla
      con la nota del sistema y qué falla.
 4. Evaluación completa y despliegue en la nube
+   - Añadir `pyright` (comprobador de tipos, el motor de Pylance) como dependencia de desarrollo y
+     un paso en `.github/workflows/ci.yml`: detecta llamadas que no encajan con la firma (como
+     `compare_models.py` llamando a `run_agent` sin `stage`, que ruff y los tests no vieron).
+     Explicarlo antes de `uv add --dev pyright`; revisar primero los avisos en modo `basic`.
+     Avisos de Pylance `basic` (2026-11-25), ninguno falla hoy en ejecución:
+     `store.py` `fuse` (`key=scores.get` puede devolver None → usar `scores[item]`);
+     `tools.py` `compute_lead_status` (`company_size >= ...` con posible None: el chequeo de
+     `missing_lead_fields` no lo ve el comprobador); `compare_models.py` `RecordingClient` no es un
+     `OpenAI` (pato que imita al cliente → `Protocol` o ignorar); `agent.py` `tools=`/`input=`
+     (diccionarios sueltos frente a los tipos estrictos del SDK, `ToolParam`/`ResponseInputParam`).
    - Antes de terminar el proyecto: repasar qué es LangChain frente a LangGraph con un ejemplo
      concreto (la analogía de piezas frente a vías no quedó clara en la S5).
    - Métricas del juez: **tool calling accuracy** (herramienta y argumentos correctos),
@@ -139,10 +153,16 @@ MRR) y +0,06 a +0,10 con textos limpios (quest/hybrid 0,94, query/hybrid 0,90)
 Idea aparte: varios trozos de la misma sección larga ocupan huecos del top.
 Prompt ajustado: a leads no cualificados no se les muestran horarios (`_meeting_refusal` en
 código + prompt) y se sugiere el plan gratuito; "no lo sé" sin citas.
-Siguiente: semana 5 (LangGraph); el código lo escribo yo y Claude guía. La semana de consolidación
-se integra en ella: la traza con depurador ya se hizo durante el trabajo de recuperación; el
-dibujo del recorrido de una petición y las dos explicaciones (sesión/commit, el modelo no
-recuerda) son el paso 0 de la S5.
+Semana 5 (LangGraph) en curso; el código lo escribo yo y Claude guía. Paso 0 hecho (recorrido de
+una petición, sesión/commit, el modelo no recuerda). Hecha la versión a mano por etapas
+(greeting, qualification, proposal, free_tier): `main.py` elige la etapa una vez por turno con
+`choose_stage`; las herramientas de cada etapa se aplican en código, no solo en la lista que ve el
+modelo (la lista es la carta, `run_agent` es la cocina). Dos barreras: etapa (qué herramientas
+existen) y `_meeting_refusal` (regla de negocio con el `status` actual, p. ej. lead descalificado a
+mitad de turno en proposal). Límite conocido: la etapa no cambia dentro del turno (un lead que se
+cualifica en greeting ve huecos en el turno siguiente); LangGraph lo resolverá.
+Pendiente: `scripts/compare_models.py` llama a `run_agent` sin etapa (rompe en silencio: el
+`except` guarda "ERROR: TypeError" como respuesta). Siguiente: arreglarlo e instalar LangGraph.
 Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta. Las queries de Luna

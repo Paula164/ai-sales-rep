@@ -10,11 +10,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.agent.agent import run_agent
+from app.agent.stages import choose_stage
 from app.agent.tools import ToolContext
 from app.config import get_settings
 from app.db import get_engine
@@ -76,12 +77,15 @@ def run_scenario(client: OpenAI, model: str, session: Session, scenario: dict) -
     for message in scenario["messages"]:
         recorder = RecordingClient(client)
         ctx = ToolContext(session, conversation, recorder, settings.embedding_model)
+        status = conversation.lead.status if conversation.lead else None
+        stage = choose_stage(history, status)
         start = time.perf_counter()
         try:
             reply = run_agent(
-                recorder, model, history + [{"role": "user", "content": message}], ctx
+                recorder, model, history + [{"role": "user", "content": message}], stage, ctx
             )
-        except Exception as error:  # keep going: a failing model is a result too
+        except (OpenAIError, RuntimeError) as error:
+            # a failing model is a result too; our own bugs (TypeError...) still stop the script
             reply = f"ERROR: {type(error).__name__}: {error}"
         history += [{"role": "user", "content": message}, {"role": "assistant", "content": reply}]
         turns.append(
