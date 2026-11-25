@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.agent.agent import run_agent
+from app.agent.stages import choose_stage
 from app.agent.tools import ToolContext
 from app.config import Settings, get_settings
 from app.db import get_session
@@ -59,7 +60,9 @@ def chat(
         client=client,
         embedding_model=settings.embedding_model,
     )
-    reply = run_agent(client, settings.agent_model, history + [user_message], ctx)
+    status = conversation.lead.status if conversation.lead else None
+    stage = choose_stage(history, status)
+    reply = run_agent(client, settings.agent_model, history + [user_message], stage, ctx)
 
     conversation.messages.append(Message(role="user", content=request.message))
     conversation.messages.append(Message(role="assistant", content=reply))

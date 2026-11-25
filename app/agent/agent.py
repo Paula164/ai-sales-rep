@@ -2,6 +2,7 @@ import json
 
 from openai import OpenAI
 
+from app.agent.stages import COMMON_PROMPT, STAGE_PROMPTS, STAGE_TOOLS
 from app.agent.tools import TOOL_FUNCTIONS, TOOLS, ToolContext
 
 SYSTEM_PROMPT = (
@@ -26,15 +27,17 @@ SYSTEM_PROMPT = (
 MAX_TOOL_ROUNDS = 5
 
 
-def run_agent(client: OpenAI, model: str, messages: list[dict], ctx: ToolContext) -> str:
+def run_agent(
+    client: OpenAI, model: str, messages: list[dict], stage: str, ctx: ToolContext
+) -> str:
     input_items = list(messages)
 
     for _ in range(MAX_TOOL_ROUNDS):
         response = client.responses.create(
             model=model,
-            instructions=SYSTEM_PROMPT,
+            instructions=COMMON_PROMPT + STAGE_PROMPTS[stage],
             input=input_items,
-            tools=TOOLS,
+            tools=[tool for tool in TOOLS if tool["name"] in STAGE_TOOLS[stage]],
         )
         tool_calls = [item for item in response.output if item.type == "function_call"]
         if not tool_calls:
@@ -42,7 +45,10 @@ def run_agent(client: OpenAI, model: str, messages: list[dict], ctx: ToolContext
 
         input_items += response.output
         for call in tool_calls:
-            result = TOOL_FUNCTIONS[call.name](ctx, **json.loads(call.arguments))
+            if call.name in STAGE_TOOLS[stage]:
+                result = TOOL_FUNCTIONS[call.name](ctx, **json.loads(call.arguments))
+            else:
+                result = {"error": f"{call.name} is not available at this stage"}
             input_items.append(
                 {
                     "type": "function_call_output",
