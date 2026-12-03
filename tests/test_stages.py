@@ -1,6 +1,6 @@
 import pytest
 
-from app.agent.stages import STAGE_PROMPTS, STAGE_TOOLS, choose_stage
+from app.agent.stages import STAGE_PROMPTS, STAGE_TOOLS, choose_stage, next_stage
 from app.agent.tools import TOOL_FUNCTIONS
 
 
@@ -52,3 +52,22 @@ def test_stages_present_in_stage_tools_and_stage_prompts():
 
     assert stages == set(STAGE_TOOLS), "STAGE_TOOLS doesn't match the stages"
     assert stages == set(STAGE_PROMPTS), "STAGE_PROMPTS doesn't match the stages"
+
+
+@pytest.mark.parametrize(
+    ("stage", "status", "expected"),
+    [
+        ("greeting", "qualified", "proposal"),
+        ("greeting", "in_progress", None),
+        ("qualification", "in_progress", None),
+        ("proposal", "not_qualified", "free_tier"),
+        ("proposal", "qualified", None),
+        ("qualification", "qualified", "proposal"),
+        ("qualification", "not_qualified", "free_tier"),
+        ("free_tier", "qualified", "proposal"),
+        ("free_tier", "not_qualified", None),
+        ("greeting", None, None),
+    ],
+)
+def test_next_stage(stage, status, expected):
+    assert next_stage(stage, status) == expected

@@ -1,3 +1,6 @@
+DECISION_STAGES = {"proposal", "free_tier"}  # stages worth switching to within a turn
+
+
 def choose_stage(history: list[dict], status: str | None) -> str:
     """Which stage handles this turn: "greeting", "qualification", "proposal" or "free_tier".
 
@@ -7,6 +10,11 @@ def choose_stage(history: list[dict], status: str | None) -> str:
 
     if not history:
         return "greeting"
+    return stage_for_status(status)
+
+
+def stage_for_status(status: str | None) -> str:
+    """The stage that handles a lead with this status (once the conversation has started)."""
     if status is None or status == "in_progress":
         return "qualification"
     if status == "qualified":
@@ -14,6 +22,19 @@ def choose_stage(history: list[dict], status: str | None) -> str:
     if status == "not_qualified":
         return "free_tier"
     raise ValueError(f"Unknown lead status: {status}")
+
+
+def next_stage(stage: str, status: str | None) -> str | None:
+    """Where to go after `stage` has answered: another stage, or None to end the turn.
+
+    Only switch when the decision changed (the lead became qualified or not qualified)
+    and another stage handles that; the lead can't add anything new within a turn.
+    """
+    target = stage_for_status(status)  # normalize to the stage that handles this status
+
+    if stage != target and target in DECISION_STAGES:
+        return target
+    return None
 
 
 COMMON_PROMPT = (

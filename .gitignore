@@ -4,3 +4,4 @@ __pycache__/
 evals/results/
 .DS_Store
 sandbox/
+PLAN*.md

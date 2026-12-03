@@ -76,6 +76,10 @@ Desarrollo diario: `docker compose up -d db` + `uv run uvicorn app.main:app --re
 (con el contenedor `app` parado, o ambos ocuparán el puerto 8000).
 
 ## Plan por fases
+El calendario y las tareas de cada semana mandan en `PLAN.md` (fuera de git, en `.gitignore`:
+tiene datos personales de la búsqueda de empleo; no copiar su contenido a archivos del repo).
+Su numeración: Fase 1 = semanas 1-4, Fase 2 = semanas 5-8, Fase 3 = semanas 9-12, extra 13-14.
+Aquí abajo, la numeración antigua (1-4) y las notas técnicas de cada etapa.
 1. Agente básico con tool calling + API FastAPI + estado en Postgres + Docker
 2. RAG: ingesta, chunking, embeddings, pgvector, métricas de recuperación
    - Hecho: ajustar el prompt (leads no cualificados, "no lo sé" sin citas) y
