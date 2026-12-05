@@ -26,7 +26,10 @@ de producción).
   ejecuta las herramientas de esa etapa (las demás devuelven un error al modelo).
   `SYSTEM_PROMPT` ya no lo usa el agente: solo `scripts/generate_queries.py` (queries congeladas)
 - `app/agent/stages.py`: versión a mano del flujo por etapas: `choose_stage` (etapa según
-  historial y `status` del lead), `COMMON_PROMPT`, `STAGE_PROMPTS`, `STAGE_TOOLS`
+  historial y `status` del lead), `stage_for_status`, `next_stage` (cambiar de etapa dentro del
+  turno solo si la decisión cambia: a `proposal`/`free_tier`, nunca a la misma; si no, `None` =
+  fin de turno), `COMMON_PROMPT`, `STAGE_PROMPTS`, `STAGE_TOOLS`
+- `app/agent/graph.py` (en curso): el mismo flujo con LangGraph; `SalesState` (estado del grafo)
 - `app/agent/tools.py`: herramientas (`search_docs`, `get_available_slots`, `book_meeting`,
   `qualify_lead`), reglas de cualificación, calendario falso y `SEARCH_RESULTS`
   (constantes al inicio del archivo)
@@ -165,8 +168,11 @@ modelo (la lista es la carta, `run_agent` es la cocina). Dos barreras: etapa (qu
 existen) y `_meeting_refusal` (regla de negocio con el `status` actual, p. ej. lead descalificado a
 mitad de turno en proposal). Límite conocido: la etapa no cambia dentro del turno (un lead que se
 cualifica en greeting ve huecos en el turno siguiente); LangGraph lo resolverá.
-Pendiente: `scripts/compare_models.py` llama a `run_agent` sin etapa (rompe en silencio: el
-`except` guarda "ERROR: TypeError" como respuesta). Siguiente: arreglarlo e instalar LangGraph.
+Hecho: `compare_models.py` pasa la etapa y solo captura `(OpenAIError, RuntimeError)` (antes un
+`except` amplio guardaba "ERROR: TypeError" como respuesta); LangGraph instalado; `next_stage`
+con test parametrizado. En curso (`graph.py`): estado (`SalesState`, el formulario que se guardará
+en S6) frente a contexto (`SalesContext` vía `context_schema`: cliente, modelo y `ToolContext`,
+el equipo de la oficina, no serializable). Siguiente: un nodo por etapa y los dos routers.
 Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta. Las queries de Luna
