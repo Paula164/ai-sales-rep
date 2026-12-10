@@ -29,7 +29,9 @@ de producción).
   historial y `status` del lead), `stage_for_status`, `next_stage` (cambiar de etapa dentro del
   turno solo si la decisión cambia: a `proposal`/`free_tier`, nunca a la misma; si no, `None` =
   fin de turno), `COMMON_PROMPT`, `STAGE_PROMPTS`, `STAGE_TOOLS`
-- `app/agent/graph.py` (en curso): el mismo flujo con LangGraph; `SalesState` (estado del grafo)
+- `app/agent/graph.py`: el mismo flujo con LangGraph (`sales_graph`): `SalesInput`/`SalesState`
+  (formulario), `SalesContext` (cliente, modelo, `ToolContext`), un nodo por etapa, `route_start`
+  y `route_next`; aún no lo usa `main.py`
 - `app/agent/tools.py`: herramientas (`search_docs`, `get_available_slots`, `book_meeting`,
   `qualify_lead`), reglas de cualificación, calendario falso y `SEARCH_RESULTS`
   (constantes al inicio del archivo)
@@ -58,7 +60,7 @@ de producción).
 - `tests/`: pruebas con pytest
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
   - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
-  - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_stages.py`, `test_leads_dataset.py`,
+  - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_stages.py`, `test_graph.py`, `test_leads_dataset.py`,
     `test_chunking.py`, `test_store.py`, `test_search.py`, `test_hybrid.py`,
     `test_retrieval_metrics.py`
 
@@ -170,9 +172,15 @@ mitad de turno en proposal). Límite conocido: la etapa no cambia dentro del tur
 cualifica en greeting ve huecos en el turno siguiente); LangGraph lo resolverá.
 Hecho: `compare_models.py` pasa la etapa y solo captura `(OpenAIError, RuntimeError)` (antes un
 `except` amplio guardaba "ERROR: TypeError" como respuesta); LangGraph instalado; `next_stage`
-con test parametrizado. En curso (`graph.py`): estado (`SalesState`, el formulario que se guardará
-en S6) frente a contexto (`SalesContext` vía `context_schema`: cliente, modelo y `ToolContext`,
-el equipo de la oficina, no serializable). Siguiente: un nodo por etapa y los dos routers.
+con test parametrizado. Hecho `graph.py` (`sales_graph`): entrada `SalesInput` (mensajes + status,
+`input_schema`) y estado `SalesState` (+ `stage`, `reply`; se guardará en S6) frente a contexto
+(`SalesContext` vía `context_schema`: cliente, modelo y `ToolContext`, no serializable); un nodo
+por etapa (`run_stage` lee el lead después de `run_agent`); `route_start` (`choose_stage` con
+`messages[:-1]`) y `route_next` (`next_stage` o `END`), con lista exacta de destinos por nodo
+(dibujo + barrera). Una sola respuesta visible por turno: la de la última etapa. El cambio de etapa
+dentro del turno ya funciona (`tests/test_graph.py`, 4 recorridos). Comprobado con `uvx pyright`
+(0 errores en `graph.py` y su test). Siguiente: usar `sales_graph` en `main.py` y probarlo con
+los 30 leads (entregable S5).
 Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta. Las queries de Luna
