@@ -31,7 +31,7 @@ de producción).
   fin de turno), `COMMON_PROMPT`, `STAGE_PROMPTS`, `STAGE_TOOLS`
 - `app/agent/graph.py`: el mismo flujo con LangGraph (`sales_graph`): `SalesInput`/`SalesState`
   (formulario), `SalesContext` (cliente, modelo, `ToolContext`), un nodo por etapa, `route_start`
-  y `route_next`; aún no lo usa `main.py`
+  y `route_next`; `main.py` lo ejecuta una vez por turno (`sales_graph.invoke(...)["reply"]`)
 - `app/agent/tools.py`: herramientas (`search_docs`, `get_available_slots`, `book_meeting`,
   `qualify_lead`), reglas de cualificación, calendario falso y `SEARCH_RESULTS`
   (constantes al inicio del archivo)
@@ -59,7 +59,9 @@ de producción).
 - `.github/workflows/ci.yml`: CI en cada push (ruff, tests con Postgres + build de la imagen)
 - `tests/`: pruebas con pytest
   - `conftest.py`: fixtures (`client` = app con piezas falsas, `db` = sesión para comprobar)
-  - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo) y `tool_call(...)`
+  - `fakes.py`: `FakeOpenAI` (guion de respuestas del modelo: un texto por etapa que atiende) y
+    `tool_call(...)`; `tool_results(request=-1)`: resultados de herramientas que viajaron en una
+    llamada (el resultado de una herramienta viaja en la llamada siguiente a la que la pidió)
   - `test_qualification.py`, `test_chat.py`, `test_booking.py`, `test_stages.py`, `test_graph.py`, `test_leads_dataset.py`,
     `test_chunking.py`, `test_store.py`, `test_search.py`, `test_hybrid.py`,
     `test_retrieval_metrics.py`
@@ -168,8 +170,9 @@ una petición, sesión/commit, el modelo no recuerda). Hecha la versión a mano 
 `choose_stage`; las herramientas de cada etapa se aplican en código, no solo en la lista que ve el
 modelo (la lista es la carta, `run_agent` es la cocina). Dos barreras: etapa (qué herramientas
 existen) y `_meeting_refusal` (regla de negocio con el `status` actual, p. ej. lead descalificado a
-mitad de turno en proposal). Límite conocido: la etapa no cambia dentro del turno (un lead que se
-cualifica en greeting ve huecos en el turno siguiente); LangGraph lo resolverá.
+mitad de turno en proposal). El límite de la versión a mano (la etapa no cambiaba dentro del turno)
+lo resuelve el grafo. Cada barrera tiene su test en `test_booking.py`: el orden de la cinta decide
+cuál se prueba (descalificar y reservar en la misma etapa → `_meeting_refusal`).
 Hecho: `compare_models.py` pasa la etapa y solo captura `(OpenAIError, RuntimeError)` (antes un
 `except` amplio guardaba "ERROR: TypeError" como respuesta); LangGraph instalado; `next_stage`
 con test parametrizado. Hecho `graph.py` (`sales_graph`): entrada `SalesInput` (mensajes + status,
@@ -179,8 +182,9 @@ por etapa (`run_stage` lee el lead después de `run_agent`); `route_start` (`cho
 `messages[:-1]`) y `route_next` (`next_stage` o `END`), con lista exacta de destinos por nodo
 (dibujo + barrera). Una sola respuesta visible por turno: la de la última etapa. El cambio de etapa
 dentro del turno ya funciona (`tests/test_graph.py`, 4 recorridos). Comprobado con `uvx pyright`
-(0 errores en `graph.py` y su test). Siguiente: usar `sales_graph` en `main.py` y probarlo con
-los 30 leads (entregable S5).
+(0 errores en `graph.py` y su test). `main.py` ya usa `sales_graph`; las cintas de
+`test_booking.py` se ajustaron (un texto por etapa). Siguiente: probarlo con los 30 leads
+(entregable S5).
 Para el juez (S8): comprobar que las queries de
 `search_docs` están en inglés; el agente llama a `qualify_lead` en cada turno
 aunque no haya datos nuevos y repite `search_docs` con la misma pregunta. Las queries de Luna

@@ -26,7 +26,8 @@ def test_qualified_lead_can_book(client, fake_openai, db):
     slot = _calendar_slots()[0].isoformat()
     fake_openai.script(
         [tool_call("qualify_lead", **lead_data())],
-        "Elige un hueco para la demo.",
+        "Perfecto, estais cualificados.",
+        "Que día y hora os viene bien para la demo?",
         [tool_call("book_meeting", email="paula@acme.com", slot=slot)],
         "¡Reunión reservada!",
     )
@@ -38,7 +39,7 @@ def test_qualified_lead_can_book(client, fake_openai, db):
         json={"message": "Mañana a las 10:00", "conversation_id": first["conversation_id"]},
     )
 
-    assert fake_openai.last_tool_results()[-1]["status"] == "booked"
+    assert fake_openai.tool_results()[-1]["status"] == "booked"
     assert count_meetings(db) == 1
 
 
@@ -46,9 +47,11 @@ def test_lead_disqualified_in_proposal_cannot_book(client, fake_openai, db):
     slot = _calendar_slots()[0].isoformat()
     fake_openai.script(
         [tool_call("qualify_lead", **lead_data())],
-        "Elige un hueco para la demo.",
+        "Perfecto, estais cualificados.",
+        "Que día y hora os viene bien para la demo?",
         [tool_call("qualify_lead", **lead_data(company_size=3))],
         [tool_call("book_meeting", email="paula@acme.com", slot=slot)],
+        "Disculpa, no estais cualificados.",
         "Lo siento, las demos son para equipos más grandes.",
     )
 
@@ -62,7 +65,7 @@ def test_lead_disqualified_in_proposal_cannot_book(client, fake_openai, db):
         },
     )
 
-    result = fake_openai.last_tool_results()[-1]
+    result = fake_openai.tool_results(-2)[-1]
     assert "free tier" in result["error"]
     assert count_meetings(db) == 0
 
@@ -70,7 +73,8 @@ def test_lead_disqualified_in_proposal_cannot_book(client, fake_openai, db):
 def test_qualified_lead_sees_slots(client, fake_openai):
     fake_openai.script(
         [tool_call("qualify_lead", **lead_data())],
-        "¿Quieres una demo?",
+        "Perfecto, estais cualificados.",
+        "Que día y hora os viene bien para la demo?",
         [tool_call("get_available_slots")],
         "Estos son los huecos libres.",
     )
@@ -85,15 +89,17 @@ def test_qualified_lead_sees_slots(client, fake_openai):
         },
     )
 
-    assert len(fake_openai.last_tool_results()[-1]["slots"]) > 0
+    assert len(fake_openai.tool_results()[-1]["slots"]) > 0
 
 
 def test_lead_disqualified_in_proposal_sees_no_slots(client, fake_openai):
     fake_openai.script(
         [tool_call("qualify_lead", **lead_data())],
-        "¿Quieres una demo?",
+        "Perfecto, estais cualificados.",
+        "Que día y hora os viene bien para la demo?",
         [tool_call("qualify_lead", **lead_data(company_size=3))],
         [tool_call("get_available_slots")],
+        "Disculpa, no estais cualificados.",
         "Las demos son para equipos más grandes, pero puedes empezar gratis.",
     )
 
@@ -107,7 +113,7 @@ def test_lead_disqualified_in_proposal_sees_no_slots(client, fake_openai):
         },
     )
 
-    result = fake_openai.last_tool_results()[-1]
+    result = fake_openai.tool_results(-2)[-1]
     assert "slots" not in result
     assert "free tier" in result["error"]
 
@@ -137,11 +143,12 @@ def test_greeting_cannot_book_even_if_qualified(client, fake_openai, db):
     fake_openai.script(
         [tool_call("qualify_lead", **lead_data())],
         [tool_call("book_meeting", email="paula@acme.com", slot=slot)],
+        "Perfecto, estais cualificados.",
         "¿Quieres una demo?",
     )
 
     client.post("/chat", json={"message": "Hola, soy de Acme"}).json()
 
-    result = fake_openai.last_tool_results()[-1]
+    result = fake_openai.tool_results(-2)[-1]
     assert "not available at this stage" in result["error"]
     assert count_meetings(db) == 0

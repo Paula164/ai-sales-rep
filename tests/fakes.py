@@ -54,9 +54,9 @@ class FakeOpenAI:
             return SimpleNamespace(output=[SimpleNamespace(type="message")], output_text=step)
         return SimpleNamespace(output=step, output_text="")
 
-    def last_tool_results(self) -> list[dict]:
-        """Tool results our code sent back to the model in the latest request."""
-        items = self.requests[-1]["input"]
+    def tool_results(self, request: int = -1) -> list[dict]:
+        """Tool results our code sent back to the model in one request (the latest by default)."""
+        items = self.requests[request]["input"]
         return [
             json.loads(item["output"])
             for item in items

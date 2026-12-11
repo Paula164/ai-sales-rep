@@ -34,7 +34,7 @@ def test_search_docs_returns_closest_chunks_first(client, fake_openai, db):
 
     client.post("/chat", json={"message": "¿Hay prueba gratis?"})
 
-    results = fake_openai.last_tool_results()[-1]["results"]
+    results = fake_openai.tool_results()[-1]["results"]
     assert [result["section"] for result in results] == ["free-trial", "install"]
     assert results[0]["source"] == "https://posthog.com/free-trial"
 
@@ -75,5 +75,5 @@ def test_search_docs_also_matches_exact_words(client, fake_openai, db, monkeypat
 
     client.post("/chat", json={"message": "¿Tenéis SSO y HIPAA?"})
 
-    results = fake_openai.last_tool_results()[-1]["results"]
+    results = fake_openai.tool_results()[-1]["results"]
     assert results[0]["section"] == "platform-packages"

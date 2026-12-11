@@ -7,8 +7,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.agent.agent import run_agent
-from app.agent.stages import choose_stage
+from app.agent.graph import SalesContext, sales_graph
 from app.agent.tools import ToolContext
 from app.config import Settings, get_settings
 from app.db import get_session
@@ -61,8 +60,14 @@ def chat(
         embedding_model=settings.embedding_model,
     )
     status = conversation.lead.status if conversation.lead else None
-    stage = choose_stage(history, status)
-    reply = run_agent(client, settings.agent_model, history + [user_message], stage, ctx)
+    reply = sales_graph.invoke(
+        {
+            "messages": history + [user_message],
+            "status": status,
+        },
+        context=SalesContext(client=client, model=settings.agent_model, tool_ctx=ctx),
+        config={"recursion_limit": 10},
+    )["reply"]
 
     conversation.messages.append(Message(role="user", content=request.message))
     conversation.messages.append(Message(role="assistant", content=reply))
